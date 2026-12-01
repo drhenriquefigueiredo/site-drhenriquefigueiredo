@@ -39,6 +39,7 @@ jobs:
         if: steps.modo.outputs.site == '1'
         run: |
           python3 tools/build.py --hoje "${{ steps.modo.outputs.ate }}" | tee saida.json
+          python3 tools/condicoes.py --hoje "${{ steps.modo.outputs.ate }}"
           echo "novos=$(python3 -c 'import json;d=json.load(open("saida.json"));fixos={"blog","home","sitemap","llms","feed","redes"};print(" ".join(s for s in d["alterados"] if s not in fixos))')" >> "$GITHUB_OUTPUT"
       - name: Feed das redes (fora do site, servido pelo GitHub)
         run: python3 tools/redes.py

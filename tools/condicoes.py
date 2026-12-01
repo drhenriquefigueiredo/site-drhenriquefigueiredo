@@ -5,7 +5,7 @@ Fonte: content/condicoes.json. Molde: a página de Cirurgia da Mão (cabeçalho,
 Também liga as condições na página de Cirurgia da Mão, inclui as URLs no sitemap e uma seção no llms.txt.
 Pode rodar quantas vezes quiser: o resultado é sempre o mesmo.
 
-Uso:  python3 tools/condicoes.py
+Uso:  python3 tools/condicoes.py [--hoje AAAA-MM-DD]   (o workflow publicar.yml roda logo depois do build.py)
 """
 import html, json, os, re
 from urllib.parse import quote
@@ -101,6 +101,9 @@ def pagina_condicao(c, posts, t):
     toc = ''.join(f'<li><a href="#{i}">{e(s[0])}</a></li>' for i, s in ids) + '<li><a href="#duvidas">Dúvidas frequentes</a></li><li><a href="#leituras">Para ler mais</a></li>'
     blocos = ''.join(f'<div class="block" id="{i}"><h2>{e(s[0])}</h2><div class="measure">{s[1]}</div></div>' for i, s in ids)
     cards = ''.join(card(posts[s]) for s in c['artigos'] if s in posts)
+    leituras = f'<div class="block" id="leituras"><h2>Para ler mais</h2><div class="posts posts-2">{cards}</div></div>' if cards else ''
+    if not cards:
+        toc = toc.replace('<li><a href="#leituras">Para ler mais</a></li>', '')
     main = f'''<section class="page-hero">
   <div class="wrap">
     {crumbs(trilha)}
@@ -116,8 +119,8 @@ def pagina_condicao(c, posts, t):
       {blocos}
       <div class="block" id="duvidas"><h2>Dúvidas frequentes</h2>{faq_html(c["faq"])}</div>
       {AUTOR}
-      <div class="block" id="leituras"><h2>Para ler mais</h2><div class="posts posts-2">{cards}</div></div>
-      <div class="block"><h2>Outras condições da mão e do punho</h2><ul class="cond-list simple">{{OUTRAS}}</ul></div>
+      {leituras}
+      <div class="block"><h2>Outras condições da mão, punho e cotovelo</h2><ul class="cond-list simple">{{OUTRAS}}</ul></div>
     </div>
   </div>
 </section>'''
@@ -133,14 +136,14 @@ def pagina_condicao(c, posts, t):
 
 def pagina_lista(conds, t):
     url = f'{DOM}/condicoes/'
-    titulo = 'Condições da mão e do punho em Campinas | Dr. Henrique Figueiredo'
-    desc = 'Túnel do carpo, dedo em gatilho, rizartrose, De Quervain e cisto sinovial: sintomas, quando procurar avaliação e tratamento em Campinas.'
+    titulo = 'Mão, punho e cotovelo em Campinas | Dr. Henrique Figueiredo'
+    desc = 'Túnel do carpo, dedo em gatilho, rizartrose, De Quervain, cisto, Dupuytren e cotovelo: sintomas, quando procurar avaliação e tratamento em Campinas.'
     trilha = [('Início', '/'), ('Condições tratadas', None)]
     itens = ''.join(f'<li><a href="/condicoes/{c["slug"]}/"><strong>{e(c["nome"])}</strong></a><br>{e(c["lead"])}</li>' for c in conds)
     main = f'''<section class="page-hero">
   <div class="wrap">
     {crumbs(trilha)}
-    <h1>Condições da mão e do punho</h1>
+    <h1>Condições da mão, punho e cotovelo</h1>
     <p class="lead">Um guia direto para as queixas mais comuns no consultório: o que são, quais sinais pedem avaliação e como costumam ser tratadas.</p>
   </div>
 </section>
@@ -203,7 +206,7 @@ def ligar_area(conds):
     p = os.path.join(SITE, 'areas-de-atuacao', 'cirurgia-da-mao', 'index.html')
     t = ler(p)
     mapa = {'Síndrome do túnel do carpo': 'tunel-do-carpo', 'Dedo em gatilho': 'dedo-em-gatilho', 'Tenossinovite de De Quervain': 'tenossinovite-de-de-quervain',
-            'Rizartrose e outras formas de artrose das mãos': 'rizartrose', 'Cistos sinoviais': 'cisto-sinovial'}
+            'Rizartrose e outras formas de artrose das mãos': 'rizartrose', 'Cistos sinoviais': 'cisto-sinovial', 'Doença de Dupuytren': 'contratura-de-dupuytren'}
     for nome, slug in mapa.items():
         t = t.replace(f'<li><strong>{nome}</strong></li>', f'<li><a href="/condicoes/{slug}/"><strong>{nome}</strong></a></li>')
     return gravar(p, t)
@@ -246,8 +249,13 @@ def ligar_llms(conds):
 
 
 def main():
+    import argparse, datetime as dt
+    from zoneinfo import ZoneInfo
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hoje', help='mesma data do build.py: só liga artigos já publicados até ela')
+    hoje = ap.parse_args().hoje or dt.datetime.now(ZoneInfo('America/Sao_Paulo')).date().isoformat()
     conds = json.load(open(os.path.join(RAIZ, 'content', 'condicoes.json'), encoding='utf-8'))
-    todos, _ = carregar('2100-01-01')
+    todos, _ = carregar(hoje)
     posts = {p['slug']: p for p in todos if p.get('status', 'aprovado') == 'aprovado' or p.get('legacy')}
     t = molde()
     mudou = []
