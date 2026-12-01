@@ -212,6 +212,29 @@ def ligar_area(conds):
     return gravar(p, t)
 
 
+def ligar_artigos(conds):
+    """Em cada artigo citado por uma página-guia, uma caixa leva ao guia da condição e à Primeira consulta.
+    Fica entre marcadores, então pode rodar de novo (e o build.py, que refaz só os artigos novos, não a duplica)."""
+    guia = {c['artigos'][0]: c for c in conds if c['artigos']}  # o 1º artigo de cada guia é o principal dela
+    for c in conds:
+        for s in c['artigos']:
+            guia.setdefault(s, c)
+    mudou = False
+    for slug, c in guia.items():
+        p = os.path.join(SITE, 'blog', slug, 'index.html')
+        if not os.path.exists(p):
+            continue
+        t = ler(p)
+        t = re.sub(r'\n?<!-- GUIA -->.*?<!-- /GUIA -->', '', t, flags=re.S)
+        caixa = (f'\n<!-- GUIA --><div class="note"><p><strong>Guia completo:</strong> '
+                 f'<a href="/condicoes/{c["slug"]}/">{e(c["nome"])}: sintomas, quando procurar avaliação e tratamento</a>.</p>'
+                 f'<p>Vai agendar? Veja <a href="/primeira-consulta/">como é a primeira consulta</a>.</p></div><!-- /GUIA -->')
+        novo, n = re.subn(r'(\s*</div>\s*<div class="post-sign">)', lambda m: caixa + m.group(1), t, count=1)
+        if n and gravar(p, novo):
+            mudou = True
+    return mudou
+
+
 def ligar_home():
     """Na página inicial, os sintomas da mão levam à página da condição (que por sua vez aponta para os artigos)."""
     p = os.path.join(SITE, 'index.html')
@@ -266,7 +289,7 @@ def main():
             mudou.append(c['slug'])
     for nome, f in [('condicoes', lambda: gravar(os.path.join(SITE, 'condicoes', 'index.html'), pagina_lista(conds, t))),
                     ('primeira-consulta', lambda: gravar(os.path.join(SITE, 'primeira-consulta', 'index.html'), pagina_primeira(t))),
-                    ('cirurgia-da-mao', lambda: ligar_area(conds)), ('home', ligar_home),('sitemap', lambda: ligar_sitemap(conds)), ('llms', lambda: ligar_llms(conds))]:
+                    ('cirurgia-da-mao', lambda: ligar_area(conds)), ('home', ligar_home), ('artigos', lambda: ligar_artigos(conds)), ('sitemap', lambda: ligar_sitemap(conds)), ('llms', lambda: ligar_llms(conds))]:
         if f():
             mudou.append(nome)
     print(json.dumps({'alterados': mudou}, ensure_ascii=False))
