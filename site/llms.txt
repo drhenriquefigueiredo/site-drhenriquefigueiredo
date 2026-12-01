@@ -27,8 +27,23 @@ As informações do site têm caráter educativo e não substituem a consulta m�
 - [Medicina regenerativa e dor em Campinas | Dr. Henrique Figueiredo](https://drhenriquefigueiredo.com.br/areas-de-atuacao/medicina-regenerativa-e-dor/): Tratamento da dor musculoesquelética em Campinas: infiltrações, viscossuplementação, ondas de choque, bloqueios e terapias biológicas como o PRP.
 - [Blog sobre ortopedia, mão e dor | Dr. Henrique Figueiredo](https://drhenriquefigueiredo.com.br/blog/): Artigos do Dr. Henrique Figueiredo sobre túnel do carpo, dedo em gatilho, dor crônica, dor miofascial, lesões esportivas e medicina regenerativa.
 
+## Condições tratadas (páginas-guia)
+
+- [Primeira consulta](https://drhenriquefigueiredo.com.br/primeira-consulta/): como agendar, o que levar e como é a consulta.
+- [Síndrome do túnel do carpo em Campinas](https://drhenriquefigueiredo.com.br/condicoes/tunel-do-carpo/): Mão dormente à noite, formigamento e perda de força? Entenda a síndrome do túnel do carpo, o diagnóstico e as opções de tratamento em Campinas.
+- [Dedo em gatilho em Campinas](https://drhenriquefigueiredo.com.br/condicoes/dedo-em-gatilho/): Dedo que trava, estala ou dói ao dobrar? Entenda o dedo em gatilho (tenossinovite estenosante), quando procurar avaliação e como é tratado em Campinas.
+- [Rizartrose em Campinas](https://drhenriquefigueiredo.com.br/condicoes/rizartrose/): Dor na base do polegar ao abrir potes ou girar chaves? Entenda a rizartrose, como é feito o diagnóstico e as opções de tratamento em Campinas.
+- [Tenossinovite de De Quervain em Campinas](https://drhenriquefigueiredo.com.br/condicoes/tenossinovite-de-de-quervain/): Dor na lateral do punho ao pegar o bebê no colo, usar o celular ou torcer roupa? Entenda a tenossinovite de De Quervain e o tratamento em Campinas.
+- [Cisto sinovial em Campinas](https://drhenriquefigueiredo.com.br/condicoes/cisto-sinovial/): Uma bolinha no punho ou na mão? Entenda o cisto sinovial, quando ele precisa de tratamento e quais são as opções, com avaliação em Campinas.
+- [Contratura de Dupuytren em Campinas](https://drhenriquefigueiredo.com.br/condicoes/contratura-de-dupuytren/): Nódulos ou cordas na palma que puxam os dedos para dentro? Entenda a contratura de Dupuytren, quando tratar e as opções de tratamento em Campinas.
+- [Epicondilite lateral (cotovelo de tenista) em Campinas](https://drhenriquefigueiredo.com.br/condicoes/cotovelo-de-tenista/): Dor na parte de fora do cotovelo ao segurar uma xícara ou apertar a mão? Entenda a epicondilite lateral e as opções de tratamento em Campinas.
+- [Síndrome do túnel cubital em Campinas](https://drhenriquefigueiredo.com.br/condicoes/sindrome-do-tunel-cubital/): Dedo mínimo e anelar formigando ao dobrar o cotovelo? Entenda a síndrome do túnel cubital, o diagnóstico e as opções de tratamento em Campinas.
+
 ## Artigos do blog
 
+- [Lesões na musculação: como treinar sem dor](https://drhenriquefigueiredo.com.br/blog/lesoes-na-musculacao-como-treinar-sem-dor/): Ombro, lombar, joelho e punho: veja por que surgem as lesões na musculação, quais sinais pedem pausa e avaliação e como treinar com menos risco.
+- [Medicina regenerativa na artrose do joelho: o que dizem os estudos](https://drhenriquefigueiredo.com.br/blog/medicina-regenerativa-na-artrose-do-joelho-o-que-dizem-os-estudos/): PRP, ácido hialurônico e células-tronco na artrose do joelho: o que as pesquisas mostram, o que ainda é limitado e por que o exercício vem primeiro.
+- [Bloqueio de nervo para dor: o que é e quando é indicado](https://drhenriquefigueiredo.com.br/blog/bloqueio-de-nervo-para-dor-o-que-e-e-quando-e-indicado/): Entenda o que é o bloqueio de nervo guiado por ultrassom, em quais dores do ombro e do joelho ele pode ser considerado e o que os estudos mostram.
 - [Síndrome do túnel cubital: quando o dedo mínimo formiga](https://drhenriquefigueiredo.com.br/blog/sindrome-do-tunel-cubital-quando-o-formigamento-atinge-o-dedo-minimo/): Dedo mínimo formigando ao dobrar o cotovelo? Entenda a síndrome do túnel cubital: causas, sintomas, diagnóstico, tratamento e quando procurar avaliação.
 - [Epicondilite medial (cotovelo de golfista): o que é](https://drhenriquefigueiredo.com.br/blog/epicondilite-medial-cotovelo-de-golfista-o-que-e/): Dor na parte de dentro do cotovelo? Conheça a epicondilite medial, o cotovelo de golfista: causas, sintomas, relação com o nervo ulnar e tratamento.
 - [Formigamento nas mãos: quando é túnel do carpo e quando é outra coisa](https://drhenriquefigueiredo.com.br/blog/formigamento-nas-maos-quando-e-tunel-do-carpo-e-quando-e-outra-coisa/): Formigamento nas mãos nem sempre é túnel do carpo. Veja como a localização dos sintomas ajuda a diferenciar as causas e quando procurar avaliação.

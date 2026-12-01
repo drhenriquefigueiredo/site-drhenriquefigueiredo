@@ -39,6 +39,8 @@ jobs:
         if: steps.modo.outputs.site == '1'
         run: |
           python3 tools/build.py --hoje "${{ steps.modo.outputs.ate }}" | tee saida.json
+          python3 tools/condicoes.py --hoje "${{ steps.modo.outputs.ate }}" | tee condicoes.json
+          echo "guias=$(python3 -c 'import json;d=json.load(open("condicoes.json"));fixos={"condicoes","primeira-consulta","cirurgia-da-mao","home","artigos","sitemap","llms"};print(" ".join(s for s in d["alterados"] if s not in fixos))')" >> "$GITHUB_OUTPUT"
           echo "novos=$(python3 -c 'import json;d=json.load(open("saida.json"));fixos={"blog","home","sitemap","llms","feed","redes"};print(" ".join(s for s in d["alterados"] if s not in fixos))')" >> "$GITHUB_OUTPUT"
       - name: Feed das redes (fora do site, servido pelo GitHub)
         run: python3 tools/redes.py
@@ -67,8 +69,9 @@ jobs:
         if: steps.grava.outputs.mudou == '1'
         run: |
           sleep 120
-          URLS='"https://drhenriquefigueiredo.com.br/","https://drhenriquefigueiredo.com.br/blog/","https://drhenriquefigueiredo.com.br/sitemap.xml"'
+          URLS='"https://drhenriquefigueiredo.com.br/","https://drhenriquefigueiredo.com.br/blog/","https://drhenriquefigueiredo.com.br/sitemap.xml","https://drhenriquefigueiredo.com.br/condicoes/","https://drhenriquefigueiredo.com.br/primeira-consulta/"'
           for s in ${{ steps.build.outputs.novos }}; do URLS="$URLS,\"https://drhenriquefigueiredo.com.br/blog/$s/\""; done
+          for s in ${{ steps.build.outputs.guias }}; do URLS="$URLS,\"https://drhenriquefigueiredo.com.br/condicoes/$s/\""; done
           curl -s -o /dev/null -w "IndexNow: %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
             -H "Content-Type: application/json; charset=utf-8" \
             -d "{\"host\":\"drhenriquefigueiredo.com.br\",\"key\":\"b7d4e2a9c1f84f3e9a6d5c2b8e1f0a47\",\"keyLocation\":\"https://drhenriquefigueiredo.com.br/b7d4e2a9c1f84f3e9a6d5c2b8e1f0a47.txt\",\"urlList\":[$URLS]}"

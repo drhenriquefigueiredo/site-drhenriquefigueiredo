@@ -355,7 +355,13 @@ def main():
     molde = ler(os.path.join(SITE, 'blog', 'tunel-do-carpo-causas-sintomas-e-quando-a-cirurgia-e-indicada', 'index.html'))
     mudou = []
     for p in novos:
-        if gravar(os.path.join(SITE, 'blog', p['slug'], 'index.html'), pagina_artigo(p, todos, molde)):
+        destino = os.path.join(SITE, 'blog', p['slug'], 'index.html')
+        pagina = pagina_artigo(p, todos, molde)
+        if os.path.exists(destino):  # mantém a caixa do guia da condição (tools/condicoes.py)
+            g = re.search(r'\n?<!-- GUIA -->.*?<!-- /GUIA -->', ler(destino), flags=re.S)
+            if g:
+                pagina = re.sub(r'(\s*</div>\s*<div class="post-sign">)', lambda m: g.group(0) + m.group(1), pagina, count=1)
+        if gravar(destino, pagina):
             mudou.append(p['slug'])
     for nome, f in [('blog', lambda: refazer_blog_index(todos)), ('home', lambda: refazer_home(todos)),
                     ('sitemap', lambda: refazer_sitemap(todos, hoje)), ('llms', lambda: refazer_llms(todos)), ('feed', lambda: refazer_feed(todos)), ('redes', lambda: refazer_redes(todos))]:
