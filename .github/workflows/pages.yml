@@ -25,7 +25,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: main, fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Montar o site para o Pages
@@ -37,3 +37,21 @@ jobs:
         run: sleep 15
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Avisar Bing e outros buscadores das páginas novas (IndexNow)
+        # O Bing alimenta o ChatGPT e o Copilot. Avisa só as páginas de site/ que mudaram nas últimas 25 horas,
+        # depois que elas já estão no ar.
+        continue-on-error: true
+        run: |
+          MUD=$(git log --since="25 hours ago" --name-only --pretty=format: -- 'site/*index.html' | sort -u | grep . || true)
+          [ -z "$MUD" ] && { echo "Nenhuma página mudou."; exit 0; }
+          URLS='"https://drhenriquefigueiredo.com.br/sitemap.xml"'
+          for f in $MUD; do
+            [ -f "$f" ] || continue
+            u="https://drhenriquefigueiredo.com.br/${f#site/}"; u="${u%index.html}"
+            URLS="$URLS,\"$u\""
+          done
+          N=$(echo "$URLS" | tr ',' '\n' | wc -l); echo "Páginas avisadas: $N"
+          sleep 60
+          curl -s -o /dev/null -w "IndexNow: %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "{\"host\":\"drhenriquefigueiredo.com.br\",\"key\":\"b7d4e2a9c1f84f3e9a6d5c2b8e1f0a47\",\"keyLocation\":\"https://drhenriquefigueiredo.com.br/b7d4e2a9c1f84f3e9a6d5c2b8e1f0a47.txt\",\"urlList\":[$URLS]}"
