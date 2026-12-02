@@ -1,0 +1,37 @@
+name: Site no GitHub Pages
+# O site drhenriquefigueiredo.com.br é servido pelo GitHub Pages (gratuito, sem limite de publicações).
+# Toda vez que algo em site/ muda na main (por exemplo o commit "Publica os artigos da semana"),
+# este workflow monta _pages/ com tools/pages.py (redirecionamentos, CNAME) e publica.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "tools/pages.py", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["Publicar artigos"]
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Montar o site para o Pages
+        run: python3 tools/pages.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _pages }
+      - id: deploy
+        uses: actions/deploy-pages@v4
