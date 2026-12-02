@@ -71,9 +71,38 @@ def itens(hoje):
         if imgs and all(os.path.exists(os.path.join(RAIZ, x)) for x in imgs) and (tipo != 'carrossel' or len(imgs) == 7):
             alvo[dia] = {'guid': f"{tipo}-{q['id']}", 'date': dia, 'tipo': tipo, 'title': q.get('title', ''),
                          'link': f"{DOM}/", 'caption': q.get('caption', ''), 'imgs': imgs}
+    feed = adiar_atrasados(feed, hoje)
     todos = list(feed.values()) + list(stories.values())
     todos.sort(key=lambda x: (x['date'], x['tipo'] != 'story'), reverse=True)
     return todos[:30]
+
+
+CORTE = dt.time(18, 15)  # o Make publica o feed às 18h30: item que entra depois disso só vale para o dia seguinte
+
+
+def adiar_atrasados(feed, hoje, agora=None):
+    """Nunca 2 posts seguidos: o Make publica TODOS os itens novos que encontra às 18h30. Um item que entra no feed
+    depois do horário do seu dia (aprovado tarde, arte atrasada) iria junto com o do dia seguinte. Por isso, item NOVO
+    (guid que não estava no feed.xml anterior) com data já passada, ou de hoje depois das 18h15, vai para o próximo
+    dia livre; se esse dia ainda não chegou, fica fora do feed até lá."""
+    destino = os.path.join(CONTENT, 'redes', 'feed.xml')
+    if not os.path.exists(destino):
+        return feed
+    antes = open(destino, encoding='utf-8').read()
+    agora = agora or dt.datetime.now(ZoneInfo('America/Sao_Paulo'))
+    tarde = agora.date().isoformat() == hoje and agora.time() >= CORTE
+    atrasados = [x for d, x in sorted(feed.items())
+                 if f'<guid isPermaLink="false">{x["guid"]}</guid>' not in antes and (d < hoje or (d == hoje and tarde))]
+    for x in atrasados:
+        del feed[x['date']]
+    primeiro = (dt.date.fromisoformat(hoje) + dt.timedelta(days=1 if tarde else 0)).isoformat()
+    for x in atrasados:
+        dia = primeiro
+        while dia in feed:
+            dia = (dt.date.fromisoformat(dia) + dt.timedelta(days=1)).isoformat()
+        if dia <= hoje:
+            feed[dia] = dict(x, date=dia)
+    return feed
 
 
 def item_xml(x):

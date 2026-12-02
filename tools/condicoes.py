@@ -16,6 +16,9 @@ SITE = os.path.join(RAIZ, 'site')
 DOM = 'https://drhenriquefigueiredo.com.br'
 REVISADO = '2026-12-01'
 e = lambda s: html.escape(s or '', quote=True)
+# grupo da página-guia: (título na lista /condicoes/, título do bloco "outras" no fim de cada página)
+GRUPOS = {'mao': ('Mão, punho e cotovelo', 'Outras condições da mão, punho e cotovelo'),
+          'dor': ('Dor nas articulações, na coluna e dor crônica', 'Outras dores que o Dr. Henrique trata')}
 
 import sys
 sys.path.insert(0, AQUI)
@@ -120,7 +123,7 @@ def pagina_condicao(c, posts, t):
       <div class="block" id="duvidas"><h2>Dúvidas frequentes</h2>{faq_html(c["faq"])}</div>
       {AUTOR}
       {leituras}
-      <div class="block"><h2>Outras condições da mão, punho e cotovelo</h2><ul class="cond-list simple">{{OUTRAS}}</ul></div>
+      <div class="block"><h2>{e(GRUPOS[c.get("grupo", "mao")][1])}</h2><ul class="cond-list simple">{{OUTRAS}}</ul></div>
     </div>
   </div>
 </section>'''
@@ -136,20 +139,29 @@ def pagina_condicao(c, posts, t):
 
 def pagina_lista(conds, t):
     url = f'{DOM}/condicoes/'
-    titulo = 'Mão, punho e cotovelo em Campinas | Dr. Henrique Figueiredo'
-    desc = 'Túnel do carpo, dedo em gatilho, rizartrose, De Quervain, cisto, Dupuytren e cotovelo: sintomas, quando procurar avaliação e tratamento em Campinas.'
+    grupos = [g for g in GRUPOS if any(c.get('grupo', 'mao') == g for c in conds)]
+    lista = lambda g: '<ul class="cond-list simple">' + ''.join(f'<li><a href="/condicoes/{c["slug"]}/"><strong>{e(c["nome"])}</strong></a><br>{e(c["lead"])}</li>' for c in conds if c.get('grupo', 'mao') == g) + '</ul>'
+    if len(grupos) > 1:
+        titulo = 'Condições tratadas em Campinas | Dr. Henrique Figueiredo'
+        desc = 'Mão, punho, cotovelo, ombro, coluna, joelho e dor crônica: sintomas, quando procurar avaliação e tratamento com ortopedista em Campinas.'
+        h1, lead = 'Condições tratadas', 'Um guia direto para as queixas mais comuns no consultório: o que são, quais sinais pedem avaliação e como costumam ser tratadas.'
+        itens_html = ''.join(f'<h2>{e(GRUPOS[g][0])}</h2>' + lista(g) for g in grupos)
+    else:
+        titulo = 'Mão, punho e cotovelo em Campinas | Dr. Henrique Figueiredo'
+        desc = 'Túnel do carpo, dedo em gatilho, rizartrose, De Quervain, cisto, Dupuytren e cotovelo: sintomas, quando procurar avaliação e tratamento em Campinas.'
+        h1, lead = 'Condições da mão, punho e cotovelo', 'Um guia direto para as queixas mais comuns no consultório: o que são, quais sinais pedem avaliação e como costumam ser tratadas.'
+        itens_html = lista('mao')
     trilha = [('Início', '/'), ('Condições tratadas', None)]
-    itens = ''.join(f'<li><a href="/condicoes/{c["slug"]}/"><strong>{e(c["nome"])}</strong></a><br>{e(c["lead"])}</li>' for c in conds)
     main = f'''<section class="page-hero">
   <div class="wrap">
     {crumbs(trilha)}
-    <h1>Condições da mão, punho e cotovelo</h1>
-    <p class="lead">Um guia direto para as queixas mais comuns no consultório: o que são, quais sinais pedem avaliação e como costumam ser tratadas.</p>
+    <h1>{e(h1)}</h1>
+    <p class="lead">{e(lead)}</p>
   </div>
 </section>
 <section class="section">
   <div class="wrap">
-    <ul class="cond-list simple">{itens}</ul>
+    {itens_html}
     <p>Não encontrou o que procura? Veja todas as <a href="/areas-de-atuacao/">áreas de atuação</a> ou os <a href="/blog/">artigos do blog</a>.</p>
     {AUTOR}
   </div>
@@ -283,7 +295,7 @@ def main():
     t = molde()
     mudou = []
     for c in conds:
-        outras = ''.join(f'<li><a href="/condicoes/{o["slug"]}/"><strong>{e(o["nome"])}</strong></a></li>' for o in conds if o is not c)
+        outras = ''.join(f'<li><a href="/condicoes/{o["slug"]}/"><strong>{e(o["nome"])}</strong></a></li>' for o in conds if o is not c and o.get('grupo', 'mao') == c.get('grupo', 'mao'))
         pag = pagina_condicao(c, posts, t).replace('{OUTRAS}', outras)
         if gravar(os.path.join(SITE, 'condicoes', c['slug'], 'index.html'), pag):
             mudou.append(c['slug'])
