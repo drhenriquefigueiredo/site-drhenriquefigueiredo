@@ -1,9 +1,8 @@
 name: Publicar artigos
-# Créditos da Netlify (plano gratuito: 300/mês; cada publicação do site gasta 15).
-# - Todo dia: atualiza só o feed das redes (fora de site/, servido pelo GitHub) -> commit com [skip netlify], não gasta crédito.
-# - Segunda-feira 06:05 (ou "Run workflow" manual): publica no site, de uma vez, os artigos aprovados da semana inteira
-#   (data até o domingo seguinte). Assim o link de cada post nas redes já funciona no dia em que ele sai,
-#   e o site gasta cerca de 4 publicações por mês em vez de uma por artigo.
+# O site é servido pelo GitHub Pages (workflow "Site no GitHub Pages", sem limite de publicações) desde 02/12/2026.
+# - Todo dia 06:05 (ou "Run workflow" manual): monta o site com os artigos aprovados até o domingo seguinte e
+#   atualiza o feed das redes. Assim o link de cada post nas redes já funciona no dia em que ele sai.
+# - Ao terminar, o workflow "Site no GitHub Pages" publica a pasta site/.
 on:
   schedule:
     - cron: "5 9 * * *"   # 06:05 em Brasília; o site só é publicado na de segunda
@@ -25,7 +24,8 @@ jobs:
         id: modo
         run: |
           DIA=$(TZ=America/Sao_Paulo date +%u)   # 1 = segunda
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$DIA" = "1" ]; }; then
+          # Desde 02/12/2026 o site está no GitHub Pages (sem limite de publicações): publica todo dia às 06:05 e no disparo manual.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "schedule" ]; then
             echo "site=1" >> "$GITHUB_OUTPUT"
             echo "ate=$(TZ=America/Sao_Paulo python3 -c 'import datetime as d; h=d.date.today(); print(h+d.timedelta(days=6-h.weekday()))')" >> "$GITHUB_OUTPUT"
           else

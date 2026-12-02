@@ -33,5 +33,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _pages }
+      - name: Esperar o pacote ficar disponível
+        run: sleep 15
       - id: deploy
         uses: actions/deploy-pages@v4
