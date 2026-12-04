@@ -190,5 +190,23 @@ def main():
     print(json.dumps({'stories_publicados': novos}))
 
 
+def verificar():
+    """Teste da chave, sem publicar nada: lê o nome do perfil e a data do último post."""
+    uid, token = os.environ.get('IG_USER_ID'), os.environ.get('IG_TOKEN')
+    if not (uid and token):
+        print('Teste: segredos ausentes.'); sys.exit(1)
+    try:
+        q = urllib.parse.urlencode({'fields': 'username,media_count', 'access_token': token})
+        with urllib.request.urlopen(f'{API}/{uid}?{q}', timeout=60) as r:
+            perfil = json.load(r)
+        q = urllib.parse.urlencode({'fields': 'content_publishing_limit', 'access_token': token})
+        with urllib.request.urlopen(f'{API}/{uid}/content_publishing_limit?{q}', timeout=60) as r:
+            limite = json.load(r)
+    except urllib.error.HTTPError as e:
+        print(f'Teste: falhou {e.code} {e.read()[:300]!r}'); sys.exit(1)
+    print(json.dumps({'perfil': perfil.get('username'), 'posts': perfil.get('media_count'),
+                      'publicacao_liberada': 'data' in limite}, ensure_ascii=False))
+
+
 if __name__ == '__main__':
-    preparar() if sys.argv[1:] == ['preparar'] else main()
+    {'preparar': preparar, 'verificar': verificar}.get(sys.argv[1] if len(sys.argv) > 1 else '', main)()

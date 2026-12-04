@@ -1,0 +1,15 @@
+name: Testar chave do Instagram
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Testar (não publica nada)
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 tools/stories.py verificar
