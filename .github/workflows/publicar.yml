@@ -5,7 +5,11 @@ name: Publicar artigos
 # - Ao terminar, o workflow "Site no GitHub Pages" publica a pasta site/.
 on:
   schedule:
-    - cron: "5 9 * * *"   # 06:05 em Brasília; o site só é publicado na de segunda
+    - cron: "5 9 * * *"    # 06:05 em Brasília
+    # Reservas: o GitHub atrasa ou pula horários agendados; rodar de novo não duplica nada (só grava o que mudou).
+    - cron: "17 12 * * *"  # 09:17
+    - cron: "47 15 * * *"  # 12:47
+    - cron: "23 19 * * *"  # 16:23
   workflow_dispatch: {}
   push:
     branches: [main]

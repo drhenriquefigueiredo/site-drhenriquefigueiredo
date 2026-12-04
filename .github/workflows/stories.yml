@@ -4,6 +4,7 @@ on:
     - cron: "20 11 * * *"   # 08:20 em Brasília: stories aprovados da fila (category story)
     - cron: "48 21 * * *"   # 18:48 em Brasília: story do post do feed que o Make publicou às 18:30
     - cron: "33 22 * * *"   # 19:33 em Brasília: nova tentativa, se o Make atrasou
+    - cron: "17 0 * * *"    # 21:17 em Brasília: última tentativa do dia (o GitHub às vezes atrasa os horários)
   workflow_dispatch: {}
 permissions:
   contents: write
