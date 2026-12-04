@@ -1,7 +1,9 @@
 name: Story do dia no Instagram
 on:
   schedule:
-    - cron: "20 11 * * *"   # 08:20 em Brasília, depois do post do feed (Make, 08:00)
+    - cron: "20 11 * * *"   # 08:20 em Brasília: stories aprovados da fila (category story)
+    - cron: "48 21 * * *"   # 18:48 em Brasília: story do post do feed que o Make publicou às 18:30
+    - cron: "33 22 * * *"   # 19:33 em Brasília: nova tentativa, se o Make atrasou
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -13,15 +15,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Publicar story aprovado de hoje
+      - run: pip install -q pillow
+      - name: Preparar a arte do story do post de hoje
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 tools/stories.py preparar
+      - name: Enviar a arte ao GitHub (o Instagram busca a imagem por link)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/capas/story-feed-*.jpg 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Arte do story do post do dia [skip netlify]"
+          git pull --rebase -q origin main
+          git push
+      - name: Publicar stories
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python3 tools/stories.py
       - name: Registrar o que foi publicado
+        if: always()
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A content/redes/stories_publicados.json 2>/dev/null || true
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Stories publicados [skip netlify]"
