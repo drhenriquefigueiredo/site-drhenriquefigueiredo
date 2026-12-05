@@ -156,7 +156,7 @@ def conferir_mudancas(pedidos):
         m = os.path.join(CAPAS, 'meta', f"{p['slug']}.json")
         import modelos
         texto = '|'.join([p['title'], p.get('topic', ''), LAYOUT, p.get('gancho', ''), p.get('apoio', ''),
-                          modelos.escolher(p['slug'], p.get('modelo')), p.get('familia', '')])
+                          modelos.escolher(p['slug'], p.get('modelo'))] + ([p['familia']] if p.get('familia') else []))
         if formato(p) != 'post':
             texto += '|' + json.dumps({k: p.get(k) for k in ('formato', 'slides', 'final', 'texto', 'rotulo', 'rodape')},
                                       ensure_ascii=False, sort_keys=True)
