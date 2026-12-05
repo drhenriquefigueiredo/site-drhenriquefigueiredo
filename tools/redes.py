@@ -4,7 +4,8 @@
 Gera content/redes/feed.xml, lido pelo Make todo dia (18h30; Instagram e Facebook). Fica FORA de site/ e é servido pelo
 GitHub (raw.githubusercontent.com), então publicar nas redes não gasta créditos da Netlify.
 
-Por dia: no máximo 1 publicação no feed (artigo, post ou carrossel; o artigo tem prioridade) e 1 story.
+Feed: 4 dias por semana (segunda, quarta, sábado e domingo), no máximo 1 publicação por dia (artigo, post ou
+carrossel; o artigo tem prioridade). O que não cabe vai para o próximo dia de post livre. Stories: 1 por dia.
   - artigos aprovados de content/posts/ com data <= hoje -> legenda "instagram", arte content/capas/ig-<slug>.jpg
   - itens aprovados de content/redes/fila/*.json com data <= hoje:
       {"date", "id", "tipo": "post" | "carrossel" | "story", "title", "topic", "caption", "artigo"?}
@@ -36,73 +37,112 @@ def imagens(q):
     return [f'content/capas/ig-{i}.jpg']
 
 
-def itens(hoje):
+DIAS_FEED = (0, 2, 5, 6)  # segunda, quarta, sábado e domingo: os 4 dias de maior alcance no Instagram (Metricool, dez/2026)
+CORTE = dt.time(18, 15)  # o Make publica o feed às 18h30: item que entra depois disso só vale para o próximo dia de post
+VALIDADE = 21  # item nunca publicado com data de mais de 21 dias atrás não entra mais (evita republicar coisa velha)
+
+
+def _dia(d, n=0):
+    return (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
+
+
+def proximo_dia(base, ocupados):
+    """Próximo dia de post (segunda, quarta, sábado ou domingo) a partir de base que ainda esteja livre."""
+    d = dt.date.fromisoformat(base)
+    while d.weekday() not in DIAS_FEED or d.isoformat() in ocupados:
+        d += dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def ja_no_feed():
+    """{guid: data} do feed.xml anterior: o que já foi publicado mantém a data."""
+    destino = os.path.join(CONTENT, 'redes', 'feed.xml')
+    if not os.path.exists(destino):
+        return {}
+    import re
+    out = {}
+    for it in re.findall(r'<item>(.*?)</item>', open(destino, encoding='utf-8').read(), re.S):
+        g = re.search(r'<guid[^>]*>(.*?)</guid>', it)
+        d = re.search(r'<pubDate>(.*?)</pubDate>', it)
+        if g and d:
+            out[g.group(1)] = dt.datetime.strptime(d.group(1)[:16], '%a, %d %b %Y').date().isoformat()
+    return out
+
+
+def candidatos():
+    """Tudo o que está aprovado para o feed (com artes prontas), com a data pedida. Stories à parte."""
     feed, stories = {}, {}
     for f in sorted(glob.glob(os.path.join(CONTENT, 'posts', '*.json'))):
         p = json.load(open(f, encoding='utf-8'))
-        if p.get('status') == 'aprovado' and p['date'] <= hoje and p.get('instagram'):
+        if p.get('status') == 'aprovado' and p.get('instagram'):
             img = f"content/capas/ig-{p['slug']}.jpg"
             if os.path.exists(os.path.join(RAIZ, img)):
-                feed[p['date']] = {'guid': f"redes-{p['slug']}", 'date': p['date'], 'tipo': 'post', 'title': p['title'],
-                                   'link': f"{DOM}/blog/{p['slug']}/", 'caption': p['instagram'], 'imgs': [img]}
+                g = f"redes-{p['slug']}"
+                feed[g] = {'guid': g, 'date': p['date'], 'ordem': 0, 'tipo': 'post', 'title': p['title'],
+                           'link': f"{DOM}/blog/{p['slug']}/", 'caption': p['instagram'], 'imgs': [img]}
     for f in sorted(glob.glob(os.path.join(CONTENT, 'redes', 'fila', '*.json'))):
         q = json.load(open(f, encoding='utf-8'))
         tipo = q.get('tipo', 'post')
-        if q.get('date', '9999') > hoje or (tipo != 'story' and not q.get('caption')):
-            continue
-        alvo = stories if tipo == 'story' else feed
-        dia = q['date']
-        if tipo == 'carrossel' and q.get('artigo'):
-            # carrossel do artigo: entra NO LUGAR da arte única do artigo, no dia em que ele foi publicado
-            # (carrossel tem cerca de 2x o alcance da imagem única). Só quando foi aprovado para esse mesmo dia;
-            # aprovado depois, vira um carrossel comum (próximo dia livre).
-            g = f"redes-{q['artigo']}"
-            imgs = imagens(q)
-            if dia in feed and feed[dia]['guid'] == g and len(imgs) == 7 \
-                    and all(os.path.exists(os.path.join(RAIZ, x)) for x in imgs):
-                feed[dia] = {'guid': f"carrossel-{q['id']}", 'date': dia, 'tipo': 'carrossel', 'title': q.get('title', ''),
-                             'link': feed[dia]['link'], 'caption': q.get('caption', ''), 'imgs': imgs}
-                continue
-        while dia in alvo and dia < hoje:  # dia ocupado: vai para o próximo dia livre
-            dia = (dt.date.fromisoformat(dia) + dt.timedelta(days=1)).isoformat()
-        if dia in alvo:
+        if not q.get('date') or (tipo != 'story' and not q.get('caption')):
             continue
         imgs = imagens(q)
-        if imgs and all(os.path.exists(os.path.join(RAIZ, x)) for x in imgs) and (tipo != 'carrossel' or len(imgs) == 7):
-            alvo[dia] = {'guid': f"{tipo}-{q['id']}", 'date': dia, 'tipo': tipo, 'title': q.get('title', ''),
-                         'link': f"{DOM}/", 'caption': q.get('caption', ''), 'imgs': imgs}
-    feed = adiar_atrasados(feed, hoje)
-    todos = list(feed.values()) + list(stories.values())
+        if not imgs or not all(os.path.exists(os.path.join(RAIZ, x)) for x in imgs) or (tipo == 'carrossel' and len(imgs) != 7):
+            continue
+        item = {'guid': f"{tipo}-{q['id']}", 'date': q['date'], 'ordem': 1, 'tipo': tipo, 'title': q.get('title', ''),
+                'link': f"{DOM}/", 'caption': q.get('caption', ''), 'imgs': imgs}
+        if tipo == 'story':
+            stories[q['date']] = item
+            continue
+        art = feed.get(f"redes-{q['artigo']}") if tipo == 'carrossel' and q.get('artigo') else None
+        if art and art['date'] == q['date']:
+            # carrossel do artigo entra NO LUGAR da arte única do artigo (tem cerca de 2x o alcance)
+            del feed[art['guid']]
+            item.update(guid=f"carrossel-{q['id']}", ordem=0, link=art['link'])
+        feed[item['guid']] = item
+    return feed, stories
+
+
+def itens(hoje, agora=None):
+    """Feed em 4 dias por semana (DIAS_FEED), no máximo 1 post por dia e nunca 2 de uma vez:
+    o que já saiu mantém a data; o resto, em ordem de data, vai para o próximo dia de post livre."""
+    cand, stories = candidatos()
+    antes = ja_no_feed()
+    agora = agora or dt.datetime.now(ZoneInfo('America/Sao_Paulo'))
+    tarde = agora.date().isoformat() == hoje and agora.time() >= CORTE
+    feed = {}
+    for g, x in cand.items():
+        if g in antes and antes[g] <= hoje:
+            feed[antes[g]] = dict(x, date=antes[g])
+    ocupados = set(feed)
+    minimo = _dia(hoje, 1 if tarde else 0)
+    novos = sorted((x for g, x in cand.items() if not (g in antes and antes[g] <= hoje)),
+                   key=lambda x: (x['date'], x['ordem'], x['guid']))
+    for x in novos:
+        if x['date'] < _dia(hoje, -VALIDADE):
+            continue
+        dia = proximo_dia(max(x['date'], minimo), ocupados)
+        ocupados.add(dia)
+        if dia <= hoje:
+            feed[dia] = dict(x, date=dia)
+    st = {d: x for d, x in stories.items() if d <= hoje}
+    todos = list(feed.values()) + list(st.values())
     todos.sort(key=lambda x: (x['date'], x['tipo'] != 'story'), reverse=True)
     return todos[:30]
 
 
-CORTE = dt.time(18, 15)  # o Make publica o feed às 18h30: item que entra depois disso só vale para o dia seguinte
-
-
-def adiar_atrasados(feed, hoje, agora=None):
-    """Nunca 2 posts seguidos: o Make publica TODOS os itens novos que encontra às 18h30. Um item que entra no feed
-    depois do horário do seu dia (aprovado tarde, arte atrasada) iria junto com o do dia seguinte. Por isso, item NOVO
-    (guid que não estava no feed.xml anterior) com data já passada, ou de hoje depois das 18h15, vai para o próximo
-    dia livre; se esse dia ainda não chegou, fica fora do feed até lá."""
-    destino = os.path.join(CONTENT, 'redes', 'feed.xml')
-    if not os.path.exists(destino):
-        return feed
-    antes = open(destino, encoding='utf-8').read()
-    agora = agora or dt.datetime.now(ZoneInfo('America/Sao_Paulo'))
-    tarde = agora.date().isoformat() == hoje and agora.time() >= CORTE
-    atrasados = [x for d, x in sorted(feed.items())
-                 if f'<guid isPermaLink="false">{x["guid"]}</guid>' not in antes and (d < hoje or (d == hoje and tarde))]
-    for x in atrasados:
-        del feed[x['date']]
-    primeiro = (dt.date.fromisoformat(hoje) + dt.timedelta(days=1 if tarde else 0)).isoformat()
-    for x in atrasados:
-        dia = primeiro
-        while dia in feed:
-            dia = (dt.date.fromisoformat(dia) + dt.timedelta(days=1)).isoformat()
-        if dia <= hoje:
-            feed[dia] = dict(x, date=dia)
-    return feed
+def agenda(hoje, dias=21):
+    """Prévia: o que sai em cada dia de post das próximas semanas (para conferência)."""
+    cand, _ = candidatos()
+    antes = ja_no_feed()
+    ocupados, plano = {d for g, d in antes.items() if d <= hoje}, {}
+    for x in sorted((x for g, x in cand.items() if g not in antes), key=lambda x: (x['date'], x['ordem'], x['guid'])):
+        if x['date'] < _dia(hoje, -VALIDADE):
+            continue
+        dia = proximo_dia(max(x['date'], _dia(hoje, 1)), ocupados)
+        ocupados.add(dia)
+        if dia <= _dia(hoje, dias):
+            plano[dia] = x['guid']
+    return dict(sorted(plano.items()))
 
 
 def item_xml(x):
@@ -129,7 +169,7 @@ def main():
 <channel>
   <title>Redes: Dr. Henrique Figueiredo</title>
   <link>{DOM}/</link>
-  <description>Publicações aprovadas para o Instagram: até 1 no feed (post ou carrossel) e 1 story por dia.</description>
+  <description>Publicações aprovadas para o Instagram: 1 post no feed às segundas, quartas, sábados e domingos, e stories.</description>
   <language>pt-BR</language>{corpo}
 </channel>
 </rss>

@@ -118,13 +118,13 @@ def capa_larga(slug, titulo, tema, saida):
 
 
 def capa_instagram(slug, titulo, tema, saida, modelo=None, gancho=None, apoio=None, centro=(0.5, 0.4)):
-    """Arte do Instagram em um dos 3 modelos de tools/modelos.py (rodízio para o feed não repetir)."""
-    import modelos
+    """Arte do Instagram numa das 4 famílias de tools/familias.py (cada tipo de post tem a sua cara)."""
+    import familias
     tem_foto = bool(IMAGEM_IA and os.path.exists(IMAGEM_IA))
-    m = modelos.escolher(slug, modelo, tem_foto)
-    g, a = modelos.dividir(titulo, gancho, apoio)
+    tipo = 'post' if slug.startswith('post-') else 'artigo'
+    m = familias.familia_de(tipo, titulo, tem_foto, modelo)
     foto = Image.open(IMAGEM_IA).convert('RGB') if tem_foto else None
-    modelos.capa_ig(foto, tema, g, a, m, centro=centro).save(
+    familias.capa(m, foto, tema, titulo, gancho, apoio, centro=centro).save(
         os.path.join(saida, f'ig-{slug}.jpg'), quality=88, optimize=True, progressive=True)
     return m
 
@@ -134,7 +134,7 @@ if __name__ == '__main__':
     ap.add_argument('--slug', required=True); ap.add_argument('--titulo', required=True)
     ap.add_argument('--tema', required=True); ap.add_argument('--saida', required=True)
     ap.add_argument('--imagem', help='imagem de IA para o fundo (padrão: <saida>/ia-<slug>.jpg, se existir)')
-    ap.add_argument('--modelo', help='foto | claro | recorte (padrão: rodízio pela data de publicação)')
+    ap.add_argument('--modelo', help='educativo | pergunta | mito | dica (padrão: pelo tipo do post, ver tools/familias.py)')
     ap.add_argument('--gancho', help='texto curto e grande da capa (padrão: título até o 1º ":" ou "?")')
     ap.add_argument('--apoio', help='frase curta embaixo do gancho')
     a = ap.parse_args()

@@ -18,7 +18,7 @@ ROTULO = {'mao': 'Mão e punho', 'ortopedia': 'Ortopedia', 'dor': 'Dor', 'regene
 ESTILO = ('editorial medical illustration, soft realistic 3d render, calm navy blue and warm gold palette, '
           'clean minimal background, soft studio lighting, high detail, professional healthcare magazine style')
 SEM = 'no text, no letters, no faces, no blood'
-LAYOUT = '4'  # mude para refazer todas as capas quando o desenho (tools/capa.py) mudar
+LAYOUT = '5'  # mude para refazer todas as capas quando o desenho (tools/capa.py) mudar
 ESTILO_FOTO = ('professional editorial photography, photorealistic, natural soft light, shallow depth of field, '
                'muted navy blue and warm beige palette, clean minimal composition, anatomically correct')
 NEGATIVO = ('text, letters, words, watermark, logo, signature, face, portrait, blood, wound, surgery, gore, '
@@ -136,7 +136,7 @@ def montar(p):
         return
     cmd = [sys.executable, os.path.join(AQUI, 'capa.py'), '--slug', p['slug'], '--titulo', p['title'],
            '--tema', ROTULO[p['topic']], '--saida', CAPAS, '--imagem', ia]
-    for campo in ('modelo', 'gancho', 'apoio'):
+    for campo in ('gancho', 'apoio'):
         if p.get(campo):
             cmd += [f'--{campo}', p[campo]]
     subprocess.run(cmd, check=True)

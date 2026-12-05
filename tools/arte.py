@@ -88,18 +88,17 @@ def pontos(d, W, y, total, atual, escuro):
 
 
 def slide_capa(p, ia, total, saida):
-    """Capa do carrossel num dos 3 modelos de tools/modelos.py (campos opcionais: modelo, gancho, apoio)."""
+    """Capa do carrossel na família "educativo" de tools/familias.py (campos opcionais: familia, gancho, apoio)."""
     import sys
     sys.path.insert(0, AQUI)
-    import modelos
+    import familias
     tem_foto = bool(ia and os.path.exists(ia))
-    m = modelos.escolher(p['slug'], p.get('modelo'), tem_foto)
-    g, a = modelos.dividir(p['title'], p.get('gancho'), p.get('apoio'))
+    m = familias.familia_de('carrossel', p['title'], tem_foto, p.get('familia'))
     foto = Image.open(ia).convert('RGB') if tem_foto else None
     tema = ROTULO.get(p.get('topic'), 'Ortopedia')
     nome = os.path.join(saida, f"car-{p['slug']}-01.jpg")
-    modelos.capa_ig(foto, tema, g, a, m, carrossel_total=total, centro=tuple(p.get('centro_capa', (0.5, 0.4)))).save(
-        nome, quality=90, optimize=True, progressive=True)
+    familias.capa(m, foto, tema, p['title'], p.get('gancho'), p.get('apoio'), total,
+                  tuple(p.get('centro_capa', (0.5, 0.4)))).save(nome, quality=90, optimize=True, progressive=True)
     return nome
 
 
