@@ -8,6 +8,10 @@
              do mito embaixo, no azul
   dica       artigos do blog e dicas: fundo creme, foto num círculo grande no alto, texto alinhado embaixo
 
+  destaque  padrão dos destaques do Instagram (05/12/2026): foto (de preferência gerada no ChatGPT pelo Dr. Henrique)
+             em cima, escurecida em azul-marinho e dourado, que se funde no azul; título grande dourado em Cinzel,
+             subtítulo branco e divisor dourado. Só com foto; usada quando o pedido traz "familia": "destaque".
+
 Todas mantêm o monograma, o nome e o CRM/RQE no rodapé (CFM) e a paleta da marca.
 Escolha automática (familia_de): carrossel -> educativo; "mito" no título -> mito; número no título ("3 ajustes")
 -> educativo; post com pergunta e foto -> pergunta; o resto -> dica (sem foto: educativo). O campo "familia" no pedido manda.
@@ -17,7 +21,7 @@ from PIL import Image, ImageDraw
 import modelos as M
 from modelos import F, NAVY, GOLD, GOLD_SOFT, GOLD_DARK, WHITE, CREAM, INK, MUTED, nfc
 
-FAMILIAS = ('educativo', 'pergunta', 'mito', 'dica')
+FAMILIAS = ('educativo', 'pergunta', 'mito', 'dica', 'destaque')
 W, H, X = 1080, 1350, 84
 LARG = W - 2 * X
 
@@ -25,7 +29,7 @@ LARG = W - 2 * X
 def familia_de(tipo, titulo, tem_foto, pedido=None):
     f = (pedido or '').strip().lower()
     if f in FAMILIAS:
-        return f if (f not in ('pergunta', 'dica') or tem_foto) else 'educativo'
+        return f if (f not in ('pergunta', 'dica', 'destaque') or tem_foto) else 'educativo'
     t = nfc(titulo).lower()
     if tipo == 'carrossel':
         return 'educativo'
@@ -173,7 +177,80 @@ def dica(foto, tema, gancho, apoio, total=None, centro=(0.5, 0.4)):
     return base
 
 
-DESENHO = {'educativo': educativo, 'pergunta': pergunta, 'mito': mito, 'dica': dica}
+def _ouro(base, txt, font, y):
+    """Texto centralizado em dourado metálico (degradê vertical) com leve sombra."""
+    from PIL import ImageFilter
+    d = ImageDraw.Draw(base)
+    bb = d.textbbox((0, 0), txt, font=font)
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    px, py = int((W - w) / 2 - bb[0]), y - bb[1]
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).text((px, py), txt, font=font, fill=255)
+    gr = Image.new('RGB', (W, H))
+    gd = ImageDraw.Draw(gr)
+    for yy in range(y, y + h + 2):
+        t = (yy - y) / max(h, 1)
+        c = tuple(int((244, 206, 140)[i] * (1 - t) + (170, 118, 52)[i] * t) for i in range(3))
+        gd.line((0, yy, W, yy), fill=c)
+    sombra = m.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.6))
+    base.paste((0, 0, 0), (0, 0), sombra)
+    base.paste(gr, (0, 0), m)
+    return y + h
+
+
+def _grade_azul(im):
+    from PIL import ImageEnhance
+    im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.8)).enhance(0.7)
+    g = im.convert('L')
+    tinta = Image.merge('RGB', [g.point(lambda v: int(v * 0.55 + v * v / 255 * 0.55)),
+                                g.point(lambda v: int(v * 0.6 + v * v / 255 * 0.42)),
+                                g.point(lambda v: int(v * 0.85 + 18))])
+    return Image.blend(im, tinta, 0.45)
+
+
+def destaque(foto, tema, gancho, apoio, total=None, centro=(0.5, 0.4)):
+    base = Image.new('RGB', (W, H), NAVY)
+    alt = 860
+    base.paste(_grade_azul(M.cobrir(foto, W, alt, centro)), (0, 0))
+    fade = Image.new('L', (W, H), 0)
+    fd = ImageDraw.Draw(fade)
+    for y in range(470, H):
+        fd.line((0, y, W, y), fill=255 if y >= 820 else int(255 * ((y - 470) / 350) ** 1.3))
+    base.paste(NAVY, (0, 0), fade)
+    d = ImageDraw.Draw(base)
+    M.rotulo(d, X, 70, tema, GOLD)
+    fundo = _rodape_e_setas(base, d, True, total)
+    titulo = nfc(gancho).upper()
+    for t in (190, 160, 136, 118, 104, 92, 82, 74, 66):
+        fg = F('Cinzel.ttf', t)
+        linhas = [' '.join(w for w, _ in l) for l in M.quebrar(d, titulo, fg, W - 2 * 70)]
+        if len(linhas) <= 2 and all(d.textlength(l, font=fg) <= W - 140 for l in linhas):
+            break
+    fs = F('EBGaramond-SemiBold.ttf', 50)
+    la = [' '.join(w for w, _ in l) for l in M.apoio_linhas(d, (apoio or '').upper(), fs, W - 2 * X, 2)] if apoio else []
+    alto = len(linhas) * int(fg.size * 1.02) + (40 + len(la) * 60 if la else 0) + 90
+    y = max(560, fundo - 150 - alto)
+    for l in linhas:
+        _ouro(base, l, fg, y)
+        y += int(fg.size * 1.02)
+    d = ImageDraw.Draw(base)
+    y += 30
+    for l in la:
+        d.text(((W - d.textlength(l, font=fs)) / 2, y), l, font=fs, fill=WHITE)
+        y += 60
+    y += 26
+    for x in range(W // 2 - 200, W // 2 + 200):
+        a = 1 - abs(x - W // 2) / 200
+        c = tuple(int(NAVY[i] * (1 - a) + GOLD[i] * a) for i in range(3))
+        d.point((x, y), fill=c)
+    d.ellipse([W // 2 - 5, y - 5, W // 2 + 5, y + 5], fill=GOLD_SOFT)
+    fr = F('Manrope-SemiBold.ttf', 30)
+    txt = 'A resposta está na legenda' if 'mito' in (titulo + ' ' + (apoio or '')).lower() else 'Entenda na legenda'
+    d.text(((W - d.textlength(txt, font=fr)) / 2, y + 26), txt, font=fr, fill=GOLD_SOFT)
+    return base
+
+
+DESENHO = {'educativo': educativo, 'pergunta': pergunta, 'mito': mito, 'dica': dica, 'destaque': destaque}
 
 
 def capa(familia, foto, tema, titulo, gancho=None, apoio=None, total=None, centro=(0.5, 0.4)):

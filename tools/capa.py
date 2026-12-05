@@ -134,7 +134,7 @@ if __name__ == '__main__':
     ap.add_argument('--slug', required=True); ap.add_argument('--titulo', required=True)
     ap.add_argument('--tema', required=True); ap.add_argument('--saida', required=True)
     ap.add_argument('--imagem', help='imagem de IA para o fundo (padrão: <saida>/ia-<slug>.jpg, se existir)')
-    ap.add_argument('--modelo', help='educativo | pergunta | mito | dica (padrão: pelo tipo do post, ver tools/familias.py)')
+    ap.add_argument('--modelo', help='educativo | pergunta | mito | dica | destaque (padrão: pelo tipo do post, ver tools/familias.py)')
     ap.add_argument('--gancho', help='texto curto e grande da capa (padrão: título até o 1º ":" ou "?")')
     ap.add_argument('--apoio', help='frase curta embaixo do gancho')
     a = ap.parse_args()

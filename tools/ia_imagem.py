@@ -139,6 +139,8 @@ def montar(p):
     for campo in ('gancho', 'apoio'):
         if p.get(campo):
             cmd += [f'--{campo}', p[campo]]
+    if p.get('familia'):  # ex.: "destaque" (padrão dos destaques, com a imagem gerada no ChatGPT)
+        cmd += ['--modelo', p['familia']]
     subprocess.run(cmd, check=True)
 
 
@@ -154,7 +156,7 @@ def conferir_mudancas(pedidos):
         m = os.path.join(CAPAS, 'meta', f"{p['slug']}.json")
         import modelos
         texto = '|'.join([p['title'], p.get('topic', ''), LAYOUT, p.get('gancho', ''), p.get('apoio', ''),
-                          modelos.escolher(p['slug'], p.get('modelo'))])
+                          modelos.escolher(p['slug'], p.get('modelo')), p.get('familia', '')])
         if formato(p) != 'post':
             texto += '|' + json.dumps({k: p.get(k) for k in ('formato', 'slides', 'final', 'texto', 'rotulo', 'rodape')},
                                       ensure_ascii=False, sort_keys=True)
