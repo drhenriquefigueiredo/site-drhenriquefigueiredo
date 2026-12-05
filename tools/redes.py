@@ -4,8 +4,8 @@
 Gera content/redes/feed.xml, lido pelo Make todo dia (18h30; Instagram e Facebook). Fica FORA de site/ e é servido pelo
 GitHub (raw.githubusercontent.com), então publicar nas redes não gasta créditos da Netlify.
 
-Feed: 4 dias por semana (segunda, quarta, sábado e domingo), no máximo 1 publicação por dia (artigo, post ou
-carrossel; o artigo tem prioridade). O que não cabe vai para o próximo dia de post livre. Stories: 1 por dia.
+Feed: 2 posts estáticos por semana (segunda e sábado), só posts de arte única feitos para as redes (mito ou verdade,
+pergunta do consultório); artigos e carrosséis não entram mais (os que já saíram ficam no histórico). Stories: 1 por dia.
   - artigos aprovados de content/posts/ com data <= hoje -> legenda "instagram", arte content/capas/ig-<slug>.jpg
   - itens aprovados de content/redes/fila/*.json com data <= hoje:
       {"date", "id", "tipo": "post" | "carrossel" | "story", "title", "topic", "caption", "artigo"?}
@@ -37,7 +37,8 @@ def imagens(q):
     return [f'content/capas/ig-{i}.jpg']
 
 
-DIAS_FEED = (0, 2, 5, 6)  # segunda, quarta, sábado e domingo: os 4 dias de maior alcance no Instagram (Metricool, dez/2026)
+DIAS_FEED = (0, 5)  # segunda e sábado: os 2 dias de maior alcance no Instagram (Metricool, dez/2026)
+FORMATOS_NOVOS = ('post',)  # desde 04/12/2026: só posts estáticos de arte única, feitos para as redes (artigos ficam no blog e no Google)
 CORTE = dt.time(18, 15)  # o Make publica o feed às 18h30: item que entra depois disso só vale para o próximo dia de post
 VALIDADE = 21  # item nunca publicado com data de mais de 21 dias atrás não entra mais (evita republicar coisa velha)
 
@@ -141,7 +142,7 @@ def candidatos():
 
 
 def itens(hoje, agora=None):
-    """Feed em 4 dias por semana (DIAS_FEED), no máximo 1 post por dia e nunca 2 de uma vez:
+    """Feed nos dias de DIAS_FEED (segunda e sábado), no máximo 1 post por dia e nunca 2 de uma vez:
     o que já saiu mantém a data; o resto é mesclado nos próximos dias de post livres (tools/redes.escalar)."""
     cand, stories = candidatos()
     antes = ja_no_feed()
@@ -152,7 +153,8 @@ def itens(hoje, agora=None):
         if g in antes and antes[g] <= hoje:
             feed[antes[g]] = dict(x, date=antes[g])
     minimo = _dia(hoje, 1 if tarde else 0)
-    novos = [x for g, x in cand.items() if not (g in antes and antes[g] <= hoje) and x['date'] >= _dia(hoje, -VALIDADE)]
+    novos = [x for g, x in cand.items() if not (g in antes and antes[g] <= hoje) and x['date'] >= _dia(hoje, -VALIDADE)
+             and x['tipo'] in FORMATOS_NOVOS and not g.startswith('redes-')]
     feed.update(escalar(novos, set(feed), feed, minimo, hoje))
     st = {d: x for d, x in stories.items() if d <= hoje}
     todos = list(feed.values()) + list(st.values())
@@ -165,7 +167,8 @@ def agenda(hoje, dias=21):
     cand, _ = candidatos()
     antes = ja_no_feed()
     fixos = {d: dict(cand[g], date=d) for g, d in antes.items() if d <= hoje and g in cand}
-    novos = [x for g, x in cand.items() if g not in antes and x['date'] >= _dia(hoje, -VALIDADE)]
+    novos = [x for g, x in cand.items() if g not in antes and x['date'] >= _dia(hoje, -VALIDADE)
+             and x['tipo'] in FORMATOS_NOVOS and not g.startswith('redes-')]
     plano = {d: f"{x['guid']} ({x['familia']}, {x['topic']})" for d, x in
              escalar(novos, {d for g, d in antes.items() if d <= hoje}, fixos, _dia(hoje, 1), _dia(hoje, dias)).items()}
     return dict(sorted(plano.items()))
@@ -195,7 +198,7 @@ def main():
 <channel>
   <title>Redes: Dr. Henrique Figueiredo</title>
   <link>{DOM}/</link>
-  <description>Publicações aprovadas para o Instagram: 1 post no feed às segundas, quartas, sábados e domingos, e stories.</description>
+  <description>Publicações aprovadas para o Instagram: 2 posts estáticos por semana (segunda e sábado), e stories.</description>
   <language>pt-BR</language>{corpo}
 </channel>
 </rss>
