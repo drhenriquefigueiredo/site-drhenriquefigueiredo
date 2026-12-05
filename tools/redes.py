@@ -69,6 +69,42 @@ def ja_no_feed():
     return out
 
 
+def familia(slug, tipo, titulo):
+    """Família da capa (tools/familias.py): educativo, pergunta, mito ou dica. Serve para mesclar o feed."""
+    sys.path.insert(0, AQUI)
+    import familias
+    foto = os.path.exists(os.path.join(CONTENT, 'capas', f'ia-{slug}.jpg'))
+    return familias.familia_de('post' if tipo == 'post' else ('carrossel' if tipo == 'carrossel' else 'artigo'), titulo, foto)
+
+
+def escalar(novos, ocupados, anteriores, minimo, ate):
+    """Distribui os itens novos nos dias de post livres a partir de minimo, MESCLANDO: em cada dia, entre os itens já
+    liberados (data <= dia), prefere o que tem capa de outra família e outro tema que o post anterior; empate = o mais
+    antigo. Item esperando há mais de 7 dias passa na frente. Devolve {dia: item} até a data ate."""
+    fila = sorted(novos, key=lambda x: (x['date'], x['ordem'], x['guid']))
+    plano, ocup = {}, set(ocupados)
+    ultimo = anteriores[max(anteriores)] if anteriores else None
+    dia = minimo
+    while fila:
+        dia = proximo_dia(max(dia, min(x['date'] for x in fila)), ocup)
+        if dia > ate:
+            break
+        livres = [x for x in fila if x['date'] <= dia]
+
+        def nota(x):
+            velho = (dt.date.fromisoformat(dia) - dt.date.fromisoformat(x['date'])).days > 7
+            if not ultimo:
+                return (not velho, 0, x['date'], x['ordem'], x['guid'])
+            repete = (x['familia'] == ultimo.get('familia')) * 2 + (x['topic'] and x['topic'] == ultimo.get('topic'))
+            return (not velho, repete, x['date'], x['ordem'], x['guid'])
+        x = min(livres, key=nota)
+        fila.remove(x)
+        ocup.add(dia)
+        plano[dia] = dict(x, date=dia)
+        ultimo = x
+    return plano
+
+
 def candidatos():
     """Tudo o que está aprovado para o feed (com artes prontas), com a data pedida. Stories à parte."""
     feed, stories = {}, {}
@@ -79,6 +115,7 @@ def candidatos():
             if os.path.exists(os.path.join(RAIZ, img)):
                 g = f"redes-{p['slug']}"
                 feed[g] = {'guid': g, 'date': p['date'], 'ordem': 0, 'tipo': 'post', 'title': p['title'],
+                           'topic': p.get('topic', ''), 'familia': familia(p['slug'], 'artigo', p['title']),
                            'link': f"{DOM}/blog/{p['slug']}/", 'caption': p['instagram'], 'imgs': [img]}
     for f in sorted(glob.glob(os.path.join(CONTENT, 'redes', 'fila', '*.json'))):
         q = json.load(open(f, encoding='utf-8'))
@@ -89,6 +126,7 @@ def candidatos():
         if not imgs or not all(os.path.exists(os.path.join(RAIZ, x)) for x in imgs) or (tipo == 'carrossel' and len(imgs) != 7):
             continue
         item = {'guid': f"{tipo}-{q['id']}", 'date': q['date'], 'ordem': 1, 'tipo': tipo, 'title': q.get('title', ''),
+                'topic': q.get('topic', ''), 'familia': familia(q['id'], tipo, q.get('title', '')),
                 'link': f"{DOM}/", 'caption': q.get('caption', ''), 'imgs': imgs}
         if tipo == 'story':
             stories[q['date']] = item
@@ -104,7 +142,7 @@ def candidatos():
 
 def itens(hoje, agora=None):
     """Feed em 4 dias por semana (DIAS_FEED), no máximo 1 post por dia e nunca 2 de uma vez:
-    o que já saiu mantém a data; o resto, em ordem de data, vai para o próximo dia de post livre."""
+    o que já saiu mantém a data; o resto é mesclado nos próximos dias de post livres (tools/redes.escalar)."""
     cand, stories = candidatos()
     antes = ja_no_feed()
     agora = agora or dt.datetime.now(ZoneInfo('America/Sao_Paulo'))
@@ -113,17 +151,9 @@ def itens(hoje, agora=None):
     for g, x in cand.items():
         if g in antes and antes[g] <= hoje:
             feed[antes[g]] = dict(x, date=antes[g])
-    ocupados = set(feed)
     minimo = _dia(hoje, 1 if tarde else 0)
-    novos = sorted((x for g, x in cand.items() if not (g in antes and antes[g] <= hoje)),
-                   key=lambda x: (x['date'], x['ordem'], x['guid']))
-    for x in novos:
-        if x['date'] < _dia(hoje, -VALIDADE):
-            continue
-        dia = proximo_dia(max(x['date'], minimo), ocupados)
-        ocupados.add(dia)
-        if dia <= hoje:
-            feed[dia] = dict(x, date=dia)
+    novos = [x for g, x in cand.items() if not (g in antes and antes[g] <= hoje) and x['date'] >= _dia(hoje, -VALIDADE)]
+    feed.update(escalar(novos, set(feed), feed, minimo, hoje))
     st = {d: x for d, x in stories.items() if d <= hoje}
     todos = list(feed.values()) + list(st.values())
     todos.sort(key=lambda x: (x['date'], x['tipo'] != 'story'), reverse=True)
@@ -134,14 +164,10 @@ def agenda(hoje, dias=21):
     """Prévia: o que sai em cada dia de post das próximas semanas (para conferência)."""
     cand, _ = candidatos()
     antes = ja_no_feed()
-    ocupados, plano = {d for g, d in antes.items() if d <= hoje}, {}
-    for x in sorted((x for g, x in cand.items() if g not in antes), key=lambda x: (x['date'], x['ordem'], x['guid'])):
-        if x['date'] < _dia(hoje, -VALIDADE):
-            continue
-        dia = proximo_dia(max(x['date'], _dia(hoje, 1)), ocupados)
-        ocupados.add(dia)
-        if dia <= _dia(hoje, dias):
-            plano[dia] = x['guid']
+    fixos = {d: dict(cand[g], date=d) for g, d in antes.items() if d <= hoje and g in cand}
+    novos = [x for g, x in cand.items() if g not in antes and x['date'] >= _dia(hoje, -VALIDADE)]
+    plano = {d: f"{x['guid']} ({x['familia']}, {x['topic']})" for d, x in
+             escalar(novos, {d for g, d in antes.items() if d <= hoje}, fixos, _dia(hoje, 1), _dia(hoje, dias)).items()}
     return dict(sorted(plano.items()))
 
 
