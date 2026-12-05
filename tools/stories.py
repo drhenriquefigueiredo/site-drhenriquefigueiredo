@@ -16,7 +16,10 @@ Controle: content/redes/stories_publicados.json guarda os guid já publicados (n
 Story de todo post do feed (pedido do Dr. Henrique em 02/12/2026): depois que o Make publica o post das 18h30,
 "python3 tools/stories.py preparar" monta uma arte vertical (1080x1920) com a imagem do post
 (content/capas/story-feed-<guid>.jpg, enviada ao GitHub pelo workflow) e "python3 tools/stories.py" publica como story,
-só se o post do dia já estiver no Instagram. Fica registrado como "feed:<guid>".
+só se o post do dia já estiver no Instagram (conferido pela legenda). Fica registrado como "feed:<guid>".
+Plano B (05/12/2026): se às 19h25 o post do dia ainda não estiver no Instagram (o Make falhou), este script publica o
+post pela API oficial, registra "post:<guid>" e grava o aviso em content/redes/alertas.json; se nem assim sair, a
+execução falha e o GitHub manda e-mail.
 """
 import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -31,16 +34,30 @@ RAW = 'https://raw.githubusercontent.com/drhenriquefigueiredo/site-drhenriquefig
 FUSO = ZoneInfo('America/Sao_Paulo')
 
 
-def post_de_hoje(hoje):
-    """O item do feed (foto ou carrossel) com data de hoje: (guid, caminho local da 1ª imagem) ou None."""
+def item_de_hoje(hoje):
+    """O item do feed (foto ou carrossel) com data de hoje, ou None."""
     for it in ET.parse(FEED).getroot().iter('item'):
         if (it.findtext('category') or '') not in ('foto', 'carrossel'):
             continue
         data = dt.datetime.strptime(it.findtext('pubDate'), '%a, %d %b %Y %H:%M:%S %z').date()
         if data == hoje:
-            url = it.find('enclosure').get('url')
-            return it.findtext('guid'), url.replace(RAW, '') if url.startswith(RAW) else None
+            return it
     return None
+
+
+def post_de_hoje(hoje):
+    """O item do feed (foto ou carrossel) com data de hoje: (guid, caminho local da 1ª imagem) ou None."""
+    it = item_de_hoje(hoje)
+    if it is None:
+        return None
+    url = it.find('enclosure').get('url')
+    return it.findtext('guid'), url.replace(RAW, '') if url.startswith(RAW) else None
+
+
+def _assinatura(txt):
+    """Primeiras palavras da legenda, sem pontuação, para reconhecer o post no Instagram."""
+    import re
+    return ' '.join(re.sub(r'[^\w ]', ' ', (txt or '').lower()).split()[:8])
 
 
 def arte_story_do_post(img_local, guid):
@@ -92,14 +109,42 @@ def preparar():
     print(f'Arte do story preparada: {nome}')
 
 
-def post_ja_no_instagram(uid, token, hoje):
-    q = urllib.parse.urlencode({'fields': 'timestamp,media_product_type', 'limit': 5, 'access_token': token})
+def post_ja_no_instagram(uid, token, hoje, legenda=None, qualquer=False):
+    """True se o post do feed de hoje está no Instagram. Com a legenda, confere que é ESTE post (as primeiras
+    palavras batem), e não um Reels ou outro post do dia. Com qualquer=True, basta haver um post de feed hoje."""
+    q = urllib.parse.urlencode({'fields': 'timestamp,media_product_type,caption', 'limit': 8, 'access_token': token})
     with urllib.request.urlopen(f'{API}/{uid}/media?{q}', timeout=60) as r:
         for m in json.load(r).get('data', []):
             t = dt.datetime.strptime(m['timestamp'], '%Y-%m-%dT%H:%M:%S%z').astimezone(FUSO)
-            if t.date() == hoje and m.get('media_product_type', 'FEED') == 'FEED':
+            if t.date() != hoje or m.get('media_product_type', 'FEED') != 'FEED':
+                continue
+            if qualquer or not legenda or _assinatura(m.get('caption')) == _assinatura(legenda):
                 return True
     return False
+
+
+def publicar_post(uid, token, it):
+    """Plano B: publica no Instagram o post do feed que o Make não publicou (foto ou carrossel)."""
+    legenda = it.findtext('description') or ''
+    imgs = [e.get('url') for e in it.findall('enclosure')]
+    if (it.findtext('category') or '') == 'carrossel' and len(imgs) > 1:
+        filhos = []
+        for u in imgs[:10]:
+            filhos.append(chamar(f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', 'access_token': token})['id'])
+        for c in filhos:
+            for _ in range(20):
+                if status(c, token) == 'FINISHED':
+                    break
+                time.sleep(5)
+        cid = chamar(f'{uid}/media', {'media_type': 'CAROUSEL', 'children': ','.join(filhos), 'caption': legenda,
+                                      'access_token': token})['id']
+    else:
+        cid = chamar(f'{uid}/media', {'image_url': imgs[0], 'caption': legenda, 'access_token': token})['id']
+    for _ in range(30):
+        if status(cid, token) == 'FINISHED':
+            break
+        time.sleep(6)
+    chamar(f'{uid}/media_publish', {'creation_id': cid, 'access_token': token})
 
 
 def publicar_story(uid, token, url):
@@ -170,10 +215,28 @@ def main():
         print(f'Story publicado: {guid}')
     # story do post do feed de hoje (depois que o Make publicou às 18h30)
     p = post_de_hoje(hoje)
+    it = item_de_hoje(hoje)
     agora = dt.datetime.now(FUSO)
-    if p and f'feed:{p[0]}' not in feitos and agora.time() >= dt.time(18, 35):
+    alerta = None
+    if p and it is not None and f'feed:{p[0]}' not in feitos and agora.time() >= dt.time(18, 35):
         arte_url = f'{RAW}content/capas/story-feed-{p[0]}.jpg'
-        if not post_ja_no_instagram(uid, token, hoje):
+        legenda = it.findtext('description')
+        no_ar = post_ja_no_instagram(uid, token, hoje, legenda)
+        # plano B só se não houver NENHUM post de feed hoje (nunca arrisca post duplicado)
+        if not no_ar and agora.time() >= dt.time(19, 25) and f'post:{p[0]}' not in feitos \
+                and not post_ja_no_instagram(uid, token, hoje, qualquer=True):
+            # o Make não publicou até 19h25: plano B pela API oficial (só Instagram; a Página do Facebook fica sem)
+            try:
+                publicar_post(uid, token, it)
+                feitos.append(f'post:{p[0]}')
+                alerta = f'O Make não publicou o post de hoje ({p[0]}); publiquei no Instagram pelo plano B às {agora:%H:%M}. O Facebook ficou sem.'
+                print('ALERTA: ' + alerta)
+                time.sleep(20)
+                no_ar = post_ja_no_instagram(uid, token, hoje, legenda)
+            except urllib.error.HTTPError as e:
+                alerta = f'O post de hoje ({p[0]}) não saiu: o Make falhou e o plano B também ({e.code}).'
+                print('ALERTA: ' + alerta + f' {e.read()[:300]!r}')
+        if not no_ar:
             print('Stories: o post do feed de hoje ainda não está no Instagram; tento na próxima execução.')
         elif not url_no_ar(arte_url):
             print(f'Stories: arte do story ainda não está no GitHub ({arte_url}).')
@@ -187,7 +250,14 @@ def main():
             novos += 1
             print(f'Story do post do feed publicado: {p[0]}')
     json.dump(feitos[-200:], open(FEITOS, 'w'), indent=0)
-    print(json.dumps({'stories_publicados': novos}))
+    if alerta:
+        arq = os.path.join(RAIZ, 'content', 'redes', 'alertas.json')
+        lista = json.load(open(arq, encoding='utf-8')) if os.path.exists(arq) else []
+        lista.insert(0, {'quando': agora.isoformat(timespec='minutes'), 'alerta': alerta})
+        json.dump(lista[:30], open(arq, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps({'stories_publicados': novos, 'alerta': alerta}, ensure_ascii=False))
+    if alerta and 'não saiu' in alerta:
+        sys.exit(1)  # execução com falha = e-mail do GitHub para o dono do repositório
 
 
 def verificar():
