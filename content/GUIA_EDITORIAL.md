@@ -1,4 +1,4 @@
-> ATUALIZAÇÃO 06/12/2026 (decisão do Dr. Henrique): o ChatGPT produz o conteúdo (textos, temas, artes prontas, vídeos); o ChatGPT entrega todo domingo às 17h; às 17h30 o Claude revisa e já programa a semana (o que tiver erro fica em ajuste; o Dr. Henrique pode vetar marcando ajuste até as 6h do dia). Por semana: 2 posts estáticos (segunda e sábado), 1 Threads, 1 artigo no blog e o post do Google só no dia do artigo. Sem stories, carrossel ou TikTok. Detalhes em content/AGENTE_SEMANAL.md, seção 0a.
+> ATUALIZAÇÃO 06/12/2026 (fluxo final aprovado pelo Dr. Henrique): o ChatGPT produz 2 posts estáticos, 1 Reel e 6 ideias de Reels e entrega no domingo até 16h50; às 17h01 o Claude confere, escreve o Threads e o artigo do blog e apresenta tudo num aviso só; com o OK dele, agenda: post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h (Instagram pelo robô, Facebook pelo Metricool), Threads quinta 12h30, artigo na quarta (com o post do Google). Assinatura: Dr. Henrique Figueiredo · Médico Ortopedista · CRM-SP 199.832 · RQE 102783 / 124871. Detalhes em content/AGENTE_SEMANAL.md, seção 0a.
 
 # Guia editorial — Blog do Dr. Henrique Figueiredo
 

@@ -1,0 +1,35 @@
+name: Publicar agendados no Instagram
+# Posts e Reel da semana aprovados pelo Dr. Henrique (content/redes/agendados/), publicados pela API oficial da Meta.
+# Horários: post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h (Brasília). Roda perto de cada horário e
+# mais duas vezes depois, caso o GitHub atrase; tools/agendados.py nunca publica o mesmo item duas vezes.
+on:
+  schedule:
+    - cron: "50 21,22,23 * * 1,3,6"   # 18:50, 19:50 e 20:50 em Brasília (seg, qua, sáb)
+    - cron: "50 0 * * 2,4,0"          # 21:50 em Brasília (última tentativa do dia)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: agendados
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Publicar o que chegou na hora
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 tools/agendados.py
+      - name: Registrar o que foi publicado
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A content/redes/agendados_publicados.json 2>/dev/null || true
+          git add -A content/redes/alertas.json 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Agendados publicados [skip netlify]"
+          git pull --rebase -q origin main
+          git push
