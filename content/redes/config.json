@@ -1,0 +1,4 @@
+{
+ "story_do_post": false,
+ "_nota": "Decisão do Dr. Henrique em 06/12/2026: só 2 posts estáticos por semana (segunda e sábado), artes prontas feitas pelo ChatGPT; sem story do post, sem stories extras e sem TikTok. O workflow 'Story do dia' continua rodando só para conferir se o post saiu e acionar o plano B. Para religar o story do post, mude story_do_post para true."
+}

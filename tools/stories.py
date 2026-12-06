@@ -236,8 +236,14 @@ def main():
             except urllib.error.HTTPError as e:
                 alerta = f'O post de hoje ({p[0]}) não saiu: o Make falhou e o plano B também ({e.code}).'
                 print('ALERTA: ' + alerta + f' {e.read()[:300]!r}')
+        cfg_arq = os.path.join(RAIZ, 'content', 'redes', 'config.json')
+        cfg = json.load(open(cfg_arq, encoding='utf-8')) if os.path.exists(cfg_arq) else {}
         if not no_ar:
             print('Stories: o post do feed de hoje ainda não está no Instagram; tento na próxima execução.')
+        elif not cfg.get('story_do_post', True):
+            # decisão do Dr. Henrique em 06/12/2026: sem story do post; esta execução só confere o post e o plano B
+            feitos.append(f'feed:{p[0]}')
+            print('Stories: story do post desligado (content/redes/config.json); o post está no ar.')
         elif not url_no_ar(arte_url):
             print(f'Stories: arte do story ainda não está no GitHub ({arte_url}).')
         else:
