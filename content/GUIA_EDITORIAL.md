@@ -1,4 +1,4 @@
-> ATUALIZAÇÃO 06/12/2026 (decisão do Dr. Henrique): o ChatGPT produz o conteúdo (textos, temas, artes prontas, vídeos); o Claude revisa, avisa e publica o que for aprovado. Por semana: 2 posts estáticos (segunda e sábado), 1 Threads, 1 artigo no blog e o post do Google só no dia do artigo. Sem stories, carrossel ou TikTok. Detalhes em content/AGENTE_SEMANAL.md, seção 0a.
+> ATUALIZAÇÃO 06/12/2026 (decisão do Dr. Henrique): o ChatGPT produz o conteúdo (textos, temas, artes prontas, vídeos); o ChatGPT entrega todo domingo às 17h; às 17h30 o Claude revisa e já programa a semana (o que tiver erro fica em ajuste; o Dr. Henrique pode vetar marcando ajuste até as 6h do dia). Por semana: 2 posts estáticos (segunda e sábado), 1 Threads, 1 artigo no blog e o post do Google só no dia do artigo. Sem stories, carrossel ou TikTok. Detalhes em content/AGENTE_SEMANAL.md, seção 0a.
 
 # Guia editorial — Blog do Dr. Henrique Figueiredo
 
