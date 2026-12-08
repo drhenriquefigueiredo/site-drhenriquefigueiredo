@@ -1,11 +1,13 @@
 name: Publicar agendados no Instagram
 # Posts e Reel da semana aprovados pelo Dr. Henrique (content/redes/agendados/), publicados pela API oficial da Meta.
-# Horários: post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h (Brasília). Roda perto de cada horário e
-# mais duas vezes depois, caso o GitHub atrase; tools/agendados.py nunca publica o mesmo item duas vezes.
+# Horários: post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h (Brasília).
 on:
   schedule:
-    - cron: "50 21,22,23 * * 1,3,6"   # 18:50, 19:50 e 20:50 em Brasília (seg, qua, sáb)
-    - cron: "50 0 * * 2,4,0"          # 21:50 em Brasília (última tentativa do dia)
+    # O GitHub atrasa ou pula horários agendados (em 07/12/2026 pulou os 3 de segunda à noite).
+    # Por isso roda a cada 5 minutos entre 18h e 21h55 de Brasília todos os dias; tools/agendados.py
+    # só publica o item cujo horário chegou (até 12 min antes) e nunca repete.
+    - cron: "*/5 21-23 * * *"   # 18:00–20:55 em Brasília
+    - cron: "*/5 0 * * *"       # 21:00–21:55 em Brasília
   workflow_dispatch: {}
 permissions:
   contents: write
