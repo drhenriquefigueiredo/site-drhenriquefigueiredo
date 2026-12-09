@@ -3,8 +3,10 @@
 
 Fluxo (decisão dele em 06/12/2026): o ChatGPT entrega no domingo às 17h 2 posts estáticos e 1 Reel; o Claude confere
 às 17h01, apresenta tudo e, com o OK dele, grava cada item em content/redes/agendados/<AAAA-MM-DD>-<id>.json:
-  {"id", "quando": "AAAA-MM-DDTHH:MM" (horário de Brasília), "tipo": "foto" | "reel",
-   "midia": "content/redes/midia/<arquivo>.jpg|.mp4", "capa": "content/redes/midia/<capa>.jpg" (só reel),
+  {"id", "quando": "AAAA-MM-DDTHH:MM" (horário de Brasília), "tipo": "foto" | "reel" | "carrossel",
+   "midia": "content/redes/midia/<arquivo>.jpg|.mp4" (no carrossel, a 1ª imagem),
+   "midias": ["content/redes/midia/<data>-car-01.jpg", ...] (só carrossel, 2 a 10 imagens JPEG, na ordem),
+   "capa": "content/redes/midia/<capa>.jpg" (só reel),
    "legenda", "facebook": "<id do agendamento no Metricool>" (opcional, só registro)}
 Horários escolhidos pelo melhor engajamento medido (Metricool): post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h.
 
@@ -75,6 +77,22 @@ def publicar_foto(uid, token, item):
     return chamar(f'{uid}/media_publish', {'creation_id': cid, 'access_token': token})['id']
 
 
+def publicar_carrossel(uid, token, item):
+    """Carrossel de 2 a 10 imagens (decisão de 09/12/2026: 1 dos 2 posts da semana vira carrossel)."""
+    midias = item.get('midias') or []
+    if not 2 <= len(midias) <= 10:
+        raise RuntimeError(f'carrossel precisa de 2 a 10 imagens (recebeu {len(midias)})')
+    filhos = []
+    for m in midias:
+        cid = chamar(f'{uid}/media', {'image_url': RAW + m, 'is_carousel_item': 'true', 'access_token': token})['id']
+        esperar(cid, token, 30, 6)
+        filhos.append(cid)
+    cid = chamar(f'{uid}/media', {'media_type': 'CAROUSEL', 'children': ','.join(filhos),
+                                  'caption': item['legenda'], 'access_token': token})['id']
+    esperar(cid, token, 30, 6)
+    return chamar(f'{uid}/media_publish', {'creation_id': cid, 'access_token': token})['id']
+
+
 def publicar_reel(uid, token, item):
     base = {'media_type': 'REELS', 'caption': item['legenda'], 'share_to_feed': 'true', 'access_token': token}
     if item.get('capa'):
@@ -99,7 +117,7 @@ def itens():
     out = []
     for f in sorted(glob.glob(os.path.join(PASTA, '*.json'))):
         it = json.load(open(f, encoding='utf-8'))
-        if it.get('id') and it.get('quando') and it.get('midia') and it.get('legenda') and it.get('tipo') in ('foto', 'reel'):
+        if it.get('id') and it.get('quando') and it.get('midia') and it.get('legenda') and it.get('tipo') in ('foto', 'reel', 'carrossel'):
             it['_quando'] = dt.datetime.fromisoformat(it['quando']).replace(tzinfo=FUSO)
             out.append(it)
         else:
@@ -146,7 +164,7 @@ def main():
                 feitos[it['id']] = {'publicado': None, 'obs': 'não publicado: passou do horário'}
                 alertar(f'O {nome} não saiu no horário e não publiquei com mais de 4 h de atraso. Me peça para remarcar.', agora)
                 continue
-            mid = (publicar_reel if it['tipo'] == 'reel' else publicar_foto)(uid, token, it)
+            mid = {'reel': publicar_reel, 'carrossel': publicar_carrossel}.get(it['tipo'], publicar_foto)(uid, token, it)
             feitos[it['id']] = {'publicado': dt.datetime.now(FUSO).isoformat(timespec='minutes'), 'ig_media_id': mid}
             print(f'Agendados: publicado {nome} (mídia {mid}).')
         except Exception as e:  # registra e segue para o próximo item
