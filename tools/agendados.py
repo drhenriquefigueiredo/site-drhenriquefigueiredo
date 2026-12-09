@@ -3,7 +3,7 @@
 
 Fluxo (decisão dele em 06/12/2026): o ChatGPT entrega no domingo às 17h 2 posts estáticos e 1 Reel; o Claude confere
 às 17h01, apresenta tudo e, com o OK dele, grava cada item em content/redes/agendados/<AAAA-MM-DD>-<id>.json:
-  {"id", "quando": "AAAA-MM-DDTHH:MM" (horário de Brasília), "tipo": "foto" | "reel" | "carrossel",
+  {"id", "quando": "AAAA-MM-DDTHH:MM" (horário de Brasília), "tipo": "foto" | "reel" | "carrossel" | "story",
    "midia": "content/redes/midia/<arquivo>.jpg|.mp4" (no carrossel, a 1ª imagem),
    "midias": ["content/redes/midia/<data>-car-01.jpg", ...] (só carrossel, 2 a 10 imagens JPEG, na ordem),
    "capa": "content/redes/midia/<capa>.jpg" (só reel),
@@ -93,6 +93,14 @@ def publicar_carrossel(uid, token, item):
     return chamar(f'{uid}/media_publish', {'creation_id': cid, 'access_token': token})['id']
 
 
+def publicar_story(uid, token, item):
+    """Story de imagem 1080x1920 (decisão de 09/12/2026: 2 por semana, terça e sexta 19h).
+    A API não coloca figurinha de enquete: a arte já traz a pergunta e o convite para responder por mensagem."""
+    cid = chamar(f'{uid}/media', {'image_url': RAW + item['midia'], 'media_type': 'STORIES', 'access_token': token})['id']
+    esperar(cid, token, 30, 6)
+    return chamar(f'{uid}/media_publish', {'creation_id': cid, 'access_token': token})['id']
+
+
 def publicar_reel(uid, token, item):
     base = {'media_type': 'REELS', 'caption': item['legenda'], 'share_to_feed': 'true', 'access_token': token}
     if item.get('capa'):
@@ -117,7 +125,7 @@ def itens():
     out = []
     for f in sorted(glob.glob(os.path.join(PASTA, '*.json'))):
         it = json.load(open(f, encoding='utf-8'))
-        if it.get('id') and it.get('quando') and it.get('midia') and it.get('legenda') and it.get('tipo') in ('foto', 'reel', 'carrossel'):
+        if it.get('id') and it.get('quando') and it.get('midia') and (it.get('legenda') or it.get('tipo') == 'story') and it.get('tipo') in ('foto', 'reel', 'carrossel', 'story'):
             it['_quando'] = dt.datetime.fromisoformat(it['quando']).replace(tzinfo=FUSO)
             out.append(it)
         else:
@@ -156,7 +164,7 @@ def main():
     for it in vez:
         nome = f"{it['tipo']} {it['id']} ({it['_quando']:%d/%m %H:%M})"
         try:
-            if ja_no_instagram(uid, token, it['legenda']):
+            if it['tipo'] != 'story' and ja_no_instagram(uid, token, it['legenda']):
                 feitos[it['id']] = {'publicado': None, 'obs': 'já estava no Instagram'}
                 print(f'Agendados: {nome} já está no Instagram.')
                 continue
@@ -164,7 +172,7 @@ def main():
                 feitos[it['id']] = {'publicado': None, 'obs': 'não publicado: passou do horário'}
                 alertar(f'O {nome} não saiu no horário e não publiquei com mais de 4 h de atraso. Me peça para remarcar.', agora)
                 continue
-            mid = {'reel': publicar_reel, 'carrossel': publicar_carrossel}.get(it['tipo'], publicar_foto)(uid, token, it)
+            mid = {'reel': publicar_reel, 'carrossel': publicar_carrossel, 'story': publicar_story}.get(it['tipo'], publicar_foto)(uid, token, it)
             feitos[it['id']] = {'publicado': dt.datetime.now(FUSO).isoformat(timespec='minutes'), 'ig_media_id': mid}
             print(f'Agendados: publicado {nome} (mídia {mid}).')
         except Exception as e:  # registra e segue para o próximo item
