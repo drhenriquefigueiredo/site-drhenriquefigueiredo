@@ -175,6 +175,7 @@ def pagina_lista(conds, t):
 PRIMEIRA_FAQ = [
     ("Preciso de pedido médico para marcar a consulta?", "Não. Você pode agendar diretamente pelo WhatsApp ou pelo telefone."),
     ("O atendimento no consultório é por convênio?", "Na Clínica Kairós o atendimento é particular. Por convênio, o Dr. Henrique atende apenas cirurgia da mão, na Clínica Ortobone e no Hospital São Luiz Campinas, com agendamento direto nesses locais."),
+    ("Consigo reembolso pelo meu plano de saúde?", "Depende do seu contrato. Muitos planos reembolsam consultas particulares, no todo ou em parte. A clínica emite a nota fiscal da consulta para você fazer o pedido; confirme com o seu plano quais documentos ele exige e qual é o prazo."),
     ("Devo levar os exames antigos?", "Sim. Radiografias, ultrassons, ressonâncias e eletroneuromiografias anteriores, com os laudos, ajudam a entender a evolução do problema."),
 ]
 
@@ -182,7 +183,7 @@ PRIMEIRA_FAQ = [
 def pagina_primeira(t):
     url = f'{DOM}/primeira-consulta/'
     titulo = 'Primeira consulta | Dr. Henrique Figueiredo, ortopedista em Campinas'
-    desc = 'Como agendar, o que levar e como é a primeira consulta com o Dr. Henrique Figueiredo, ortopedista e cirurgião da mão no Med Plex Campinas.'
+    desc = 'Como agendar, o que levar, como funciona o reembolso pelo plano e como é a primeira consulta com o Dr. Henrique Figueiredo, ortopedista e cirurgião da mão no Med Plex Campinas.'
     trilha = [('Início', '/'), ('Primeira consulta', None)]
     link_wa = wa('Olá! Vim pelo site, li a página da primeira consulta e gostaria de agendar uma avaliação com o Dr. Henrique Figueiredo.')
     main = f'''<section class="page-hero">
@@ -195,12 +196,13 @@ def pagina_primeira(t):
 </section>
 <section class="section">
   <div class="wrap content-grid">
-    <aside class="toc" aria-label="Nesta página"><p>Nesta página</p><ul><li><a href="#agendar">Como agendar</a></li><li><a href="#levar">O que levar</a></li><li><a href="#consulta">Como é a consulta</a></li><li><a href="#local">Onde fica</a></li><li><a href="#duvidas">Dúvidas frequentes</a></li></ul>{botao(link_wa, "Agendar", "btn-gold")}</aside>
+    <aside class="toc" aria-label="Nesta página"><p>Nesta página</p><ul><li><a href="#agendar">Como agendar</a></li><li><a href="#levar">O que levar</a></li><li><a href="#consulta">Como é a consulta</a></li><li><a href="#reembolso">Particular e reembolso</a></li><li><a href="#local">Onde fica</a></li><li><a href="#duvidas">Dúvidas frequentes</a></li></ul>{botao(link_wa, "Agendar", "btn-gold")}</aside>
     <div>
       <div class="block" id="agendar"><h2>Como agendar</h2><div class="measure"><p>Pelo WhatsApp <a href="{link_wa}" target="_blank" rel="noopener">(19) 99895-9280</a> ou pelo telefone (19) 3237-0514, de segunda a sexta, das 9h às 17h. Conte em poucas palavras o que está sentindo, que a equipe ajuda a encontrar o melhor horário.</p></div></div>
       <div class="block" id="levar"><h2>O que levar</h2><div class="measure"><ul><li>Documento com foto.</li><li>Exames anteriores (radiografia, ultrassom, ressonância, eletroneuromiografia) com os laudos, se tiver.</li><li>A lista dos remédios que você usa.</li><li>Relatórios de outros médicos ou da fisioterapia, se houver.</li><li>Roupa que deixe fácil examinar a região que dói.</li></ul></div></div>
-      <div class="block" id="consulta"><h2>Como é a consulta</h2><div class="measure"><p>A consulta começa por uma conversa sobre quando a dor ou o problema começou, o que piora, o que melhora e como isso afeta a sua rotina. Depois vem o exame físico da região, com testes específicos. Se for preciso, os exames são solicitados ou revistos ali mesmo.</p><p>No fim, você sai sabendo o que provavelmente está acontecendo, quais são as opções de tratamento, do conservador ao cirúrgico quando couber, e quais são os próximos passos.</p></div></div>
-      <div class="block" id="local"><h2>Onde fica</h2><div class="measure"><p><strong>Clínica Kairós · Med Plex Campinas</strong><br>Av. Barão de Itapura, 610, sala 514 · Botafogo, Campinas/SP · CEP 13020-430<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Med+Plex+Campinas+Av.+Bar%C3%A3o+de+Itapura+610" target="_blank" rel="noopener">Abrir no Google Maps</a></p></div></div>
+      <div class="block" id="consulta"><h2>Como é a consulta</h2><div class="measure"><p>A primeira consulta dura, em média, 40 minutos. Ela começa por uma conversa sobre quando a dor ou o problema começou, o que piora, o que melhora e como isso afeta a sua rotina. Depois vem o exame físico da região, com testes específicos. Se for preciso, os exames são solicitados ou revistos ali mesmo.</p><p>No fim, você sai sabendo o que provavelmente está acontecendo, quais são as opções de tratamento, do conservador ao cirúrgico quando couber, e quais são os próximos passos.</p></div></div>
+      <div class="block" id="reembolso"><h2>Consulta particular e reembolso</h2><div class="measure"><p>Na Clínica Kairós o atendimento é particular. Se o seu plano de saúde oferece reembolso de consultas, você pode pedir o ressarcimento de acordo com as regras do seu contrato: a clínica emite a nota fiscal da consulta, documento que os planos costumam pedir.</p><p>Antes de agendar, vale confirmar com o seu plano quais documentos ele exige e como funciona o reembolso no seu caso.</p></div></div>
+      <div class="block" id="local"><h2>Onde fica</h2><div class="measure"><p><strong>Clínica Kairós · Med Plex Campinas</strong><br>Av. Barão de Itapura, 610, sala 514 · Botafogo, Campinas/SP · CEP 13020-430<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Med+Plex+Campinas+Av.+Bar%C3%A3o+de+Itapura+610" target="_blank" rel="noopener">Abrir no Google Maps</a></p><p>O Med Plex tem serviço de valet.</p></div></div>
       <div class="block" id="duvidas"><h2>Dúvidas frequentes</h2>{faq_html(PRIMEIRA_FAQ)}</div>
       {AUTOR}
     </div>
