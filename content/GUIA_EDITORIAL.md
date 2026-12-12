@@ -77,3 +77,9 @@ Um conteúdo aprovado vira, sem ninguém repostar à mão:
 - **Comentários do Instagram**: Make (08h00) → planilha "Comentários — respostas humanizadas" → rascunho na voz dele (08h17) → ele marca "sim" → Make publica na manhã seguinte.
 - **Direct e Messenger**: perguntas sugeridas (onde fica, convênio, horário) e boas-vindas no Messenger, no Meta Business Suite. No Instagram já existe um robô de boas-vindas anterior; não duplicar.
 - Ferramentas: só Make (publica) e Metricool (agenda e mede). Limites gratuitos: Metricool 20 publicações por mês (cada rede conta 1); Make 1.000 créditos e 2 cenários ativos (os dois em uso: feed das 18h30 e rotina das 08h00).
+
+## Regras fixas do Dr. Henrique (12/12/2026)
+- Nunca falar de "retorno" de consulta (prazo, se está incluído, valor) em nenhum texto: site, Google, redes, respostas.
+- O Med Plex tem serviço de valet: escreva "serviço de valet", nunca "estacionamento no local".
+- A primeira consulta dura, em média, 40 minutos. Na Kairós o atendimento é particular; para reembolso pelo plano, a clínica emite nota fiscal. Nunca citar preço.
+
