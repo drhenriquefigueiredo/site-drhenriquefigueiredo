@@ -81,6 +81,6 @@ Um conteúdo aprovado vira, sem ninguém repostar à mão:
 ## Regras fixas do Dr. Henrique (12/12/2026)
 - Nunca falar de "retorno" de consulta (prazo, se está incluído, valor) em nenhum texto: site, Google, redes, respostas.
 - O Med Plex tem serviço de valet: escreva "serviço de valet", nunca "estacionamento no local".
-- A primeira consulta dura, em média, 40 minutos. Na Kairós o atendimento é particular; para reembolso pelo plano, a clínica emite nota fiscal. Nunca citar preço.
+- A primeira consulta dura, em média, 40 minutos. Na Kairós o atendimento é particular. Não citar reembolso nem nota fiscal em nenhum conteúdo público (decisão de 12/12/2026). Nunca citar preço.
 
 - Perfil do Google (decisão de 12/12/2026): o atributo "estacionamento no local" fica LIGADO no perfil; nos textos continua valendo "serviço de valet". Não citar nota fiscal nem reembolso no Perfil do Google nem no site (decisão de 12/12/2026).
