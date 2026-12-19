@@ -8,7 +8,8 @@ Fluxo (decisão dele em 06/12/2026): o ChatGPT entrega no domingo às 17h 2 post
    "midias": ["content/redes/midia/<data>-car-01.jpg", ...] (só carrossel, 2 a 10 imagens JPEG, na ordem),
    "capa": "content/redes/midia/<capa>.jpg" (só reel),
    "legenda", "facebook": "<id do agendamento no Metricool>" (opcional, só registro)}
-Horários escolhidos pelo melhor engajamento medido (Metricool): post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h.
+Horários desde 21/12/2026 (seguidores online no Metricool): post 1 segunda 19h, story terça 18h, Reel quarta 18h,
+story sexta 19h, post 2 (carrossel) domingo 20h. O horário de cada item vem do campo "quando"; este script não fixa dias.
 
 Este script roda pelo workflow "Publicar agendados" perto desses horários. Publica cada item cujo horário já chegou
 (até 12 minutos antes) e que ainda não está no Instagram, e registra em content/redes/agendados_publicados.json.
@@ -94,7 +95,7 @@ def publicar_carrossel(uid, token, item):
 
 
 def publicar_story(uid, token, item):
-    """Story de imagem 1080x1920 (decisão de 09/12/2026: 2 por semana, terça e sexta 19h).
+    """Story de imagem 1080x1920 (decisão de 09/12/2026: 2 por semana; desde 21/12/2026 terça 18h e sexta 19h).
     A API não coloca figurinha de enquete: a arte já traz a pergunta e o convite para responder por mensagem."""
     cid = chamar(f'{uid}/media', {'image_url': RAW + item['midia'], 'media_type': 'STORIES', 'access_token': token})['id']
     esperar(cid, token, 30, 6)

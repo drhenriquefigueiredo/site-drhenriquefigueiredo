@@ -1,6 +1,6 @@
 name: Publicar agendados no Instagram
 # Posts e Reel da semana aprovados pelo Dr. Henrique (content/redes/agendados/), publicados pela API oficial da Meta.
-# Horários: post 1 segunda 19h, Reel quarta 20h, post 2 sábado 20h (Brasília).
+# Horários desde 21/12/2026: post 1 seg 19h, story ter 18h, Reel qua 18h, story sex 19h, carrossel dom 20h (Brasília).
 on:
   schedule:
     # O GitHub atrasa ou pula horários agendados (em 07/12/2026 pulou os 3 de segunda à noite).
