@@ -29,7 +29,8 @@ jobs:
         run: |
           DIA=$(TZ=America/Sao_Paulo date +%u)   # 1 = segunda
           # Desde 02/12/2026 o site está no GitHub Pages (sem limite de publicações): publica todo dia às 06:05 e no disparo manual.
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+          # Desde 23/12/2026 o push de artigos aprovados também monta o site (em 23/12 o GitHub pulou o horário das 06:05 e o artigo ficou fora do ar).
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "push" ]; then
             echo "site=1" >> "$GITHUB_OUTPUT"
             echo "ate=$(TZ=America/Sao_Paulo python3 -c 'import datetime as d; h=d.date.today(); print(h+d.timedelta(days=6-h.weekday()))')" >> "$GITHUB_OUTPUT"
           else
