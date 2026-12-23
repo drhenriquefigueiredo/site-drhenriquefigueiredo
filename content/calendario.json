@@ -677,9 +677,9 @@
  },
  {
   "date": "2027-01-27",
-  "topic": "esporte",
-  "title": "Corrida de rua: as lesões mais comuns e como preveni-las",
-  "slug": "corrida-de-rua-as-lesoes-mais-comuns-e-como-preveni-las"
+  "topic": "ortopedia",
+  "title": "Como escolher um ortopedista: o que conferir antes da consulta",
+  "slug": "como-escolher-um-ortopedista-o-que-conferir-antes-da-consulta"
  },
  {
   "topic": "mao",
@@ -700,9 +700,9 @@
  },
  {
   "date": "2027-02-17",
-  "topic": "ortopedia",
-  "title": "Ombro congelado (capsulite adesiva): fases e recuperação",
-  "slug": "ombro-congelado-capsulite-adesiva-fases-e-recuperacao"
+  "topic": "mao",
+  "title": "Microcirurgia da mão: o que é e quando é indicada",
+  "slug": "microcirurgia-da-mao-o-que-e-e-quando-e-indicada"
  },
  {
   "topic": "mao",
@@ -723,9 +723,9 @@
  },
  {
   "date": "2027-03-10",
-  "topic": "mao",
-  "title": "Dedo em martelo: a lesão do tendão na ponta do dedo",
-  "slug": "dedo-em-martelo-a-lesao-do-tendao-na-ponta-do-dedo"
+  "topic": "dor",
+  "title": "Tratamento ortopédico sem cirurgia: quando é a primeira escolha",
+  "slug": "tratamento-ortopedico-sem-cirurgia-quando-e-a-primeira-escolha"
  },
  {
   "date": "2027-03-17",
@@ -846,5 +846,23 @@
   "topic": "mao",
   "title": "Cirurgia do túnel do carpo: como é a recuperação",
   "slug": "cirurgia-do-tunel-do-carpo-como-e-a-recuperacao"
+ },
+ {
+  "date": "2027-08-04",
+  "topic": "esporte",
+  "title": "Corrida de rua: as lesões mais comuns e como preveni-las",
+  "slug": "corrida-de-rua-as-lesoes-mais-comuns-e-como-preveni-las"
+ },
+ {
+  "date": "2027-08-11",
+  "topic": "ortopedia",
+  "title": "Ombro congelado (capsulite adesiva): fases e recuperação",
+  "slug": "ombro-congelado-capsulite-adesiva-fases-e-recuperacao"
+ },
+ {
+  "date": "2027-08-18",
+  "topic": "mao",
+  "title": "Dedo em martelo: a lesão do tendão na ponta do dedo",
+  "slug": "dedo-em-martelo-a-lesao-do-tendao-na-ponta-do-dedo"
  }
 ]
