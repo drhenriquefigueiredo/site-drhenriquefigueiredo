@@ -32,7 +32,6 @@ EXTRAS = {
 STUB = """<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Redirecionando…</title>
-<meta name="robots" content="noindex">
 <link rel="canonical" href="{abs}">
 <meta http-equiv="refresh" content="0; url={url}">
 <script>location.replace({js});</script>
