@@ -660,8 +660,8 @@
  },
  {
   "topic": "mao",
-  "title": "Ortopedista, cirurgião plástico ou cirurgião da mão: quem trata a mão?",
-  "slug": "ortopedista-cirurgiao-plastico-ou-cirurgiao-da-mao-quem-trata-a-mao",
+  "title": "Dor no polegar: o que pode ser, o que fazer e quando procurar avaliação",
+  "slug": "dor-no-polegar-o-que-pode-ser-o-que-fazer-e-quando-procurar-avaliacao",
   "perguntas": [
    "Quem faz cirurgia nas mãos?",
    "Qual a diferença entre ortopedista e cirurgião da mão?",
@@ -864,5 +864,16 @@
   "topic": "mao",
   "title": "Dedo em martelo: a lesão do tendão na ponta do dedo",
   "slug": "dedo-em-martelo-a-lesao-do-tendao-na-ponta-do-dedo"
+ },
+ {
+  "topic": "mao",
+  "title": "Ortopedista, cirurgião plástico ou cirurgião da mão: quem trata a mão?",
+  "slug": "ortopedista-cirurgiao-plastico-ou-cirurgiao-da-mao-quem-trata-a-mao",
+  "perguntas": [
+   "Quem faz cirurgia nas mãos?",
+   "Qual a diferença entre ortopedista e cirurgião da mão?",
+   "Cirurgião plástico opera a mão?"
+  ],
+  "date": "2027-08-25"
  }
 ]
